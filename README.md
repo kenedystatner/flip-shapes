@@ -41,7 +41,7 @@ Link-preview sites need full URLs. Replace `og.png` in the `og:image` line of `i
 
 ## Versus mode
 
-**Find a match** pairs you with the next person who is also looking (one waiting seat; a seat goes stale after 15 seconds without a heartbeat, and searching gives up after 2 minutes). For a private game, one player taps **Versus → Create a private match** and shares the 4-letter code; the other joins with it. Both press **Ready**, a 3-2-1 countdown starts on both screens and the same level appears for both, with no match bar. The first player to press **Submit** gives the other 5 seconds; then their board submits itself. Results show both boards next to the target with an accuracy score. Higher accuracy wins; within 1%, whoever submitted first wins.
+**Find a match** pairs you with the next person who is also looking (one waiting seat; a seat goes stale after 20 seconds without a heartbeat, and searching gives up after 2 minutes). For a private game, one player taps **Versus → Create a private match** and shares the 4-letter code; the other joins with it. Both press **Ready**, a 3-2-1 countdown starts on both screens and the same level appears for both, with no match bar. The first player to press **Submit** gives the other 5 seconds; then their board submits itself. Results show both boards next to the target with an accuracy score. Higher accuracy wins; within 1%, whoever submitted first wins.
 
 It runs on the Firebase project `kenedystatner` (Realtime Database + Anonymous sign-in). Setup checklist:
 

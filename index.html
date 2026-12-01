@@ -932,7 +932,7 @@ async function enter(code,opts={}){
 // ---------- matchmaking ----------
 // One waiting seat at queue/waiting. The next player who finds it fresh (heartbeat < 15 s old) takes it,
 // creates a room and posts the code to queue/match/<waiting uid>; the waiting player then joins as guest.
-const STALE=15000,BEAT=5000,MM_LIMIT=120000;
+const STALE=20000,BEAT=5000,MM_LIMIT=120000;
 let mm=null;
 function showSearching(){
   if(!mm)return;
@@ -948,7 +948,10 @@ function showSearching(){
 async function quickMatch(){
   const name=takeName();vsErr('Connecting…');
   const db=await connect();if(!db)return;
-  mm={name,t0:db.now(),offMatch:null,beat:0,clock:0,lastSeen:db.now(),busy:false};
+  mm={name,t0:db.now(),offMatch:null,offSeat:null,beat:0,clock:0,lastSeen:db.now(),busy:false};
+  // keep the seat cached locally: a Firebase transaction runs first against the local copy,
+  // and without one the heartbeat would see an empty seat and give up before asking the server
+  mm.offSeat=db.on('queue/waiting',()=>{});
   showSearching();
   mm.clock=setInterval(()=>{if(!mm)return;showSearching();if(db.now()-mm.t0>MM_LIMIT)giveUp()},1000);
   // the waiting player hears about its room here
@@ -995,7 +998,7 @@ async function heartbeat(db){
 }
 function stopSearch(removeSeat=true){
   if(!mm)return;const m=mm;mm=null;
-  clearInterval(m.clock);clearInterval(m.beat);if(m.offMatch)m.offMatch();
+  clearInterval(m.clock);clearInterval(m.beat);if(m.offMatch)m.offMatch();if(m.offSeat)m.offSeat();
   if(removeSeat&&DB)DB.txn('queue/waiting',cur=>cur&&cur.uid===DB.uid?null:undefined).catch(()=>{});
 }
 function cancelSearch(){stopSearch(true);openVersus()}
