@@ -4,7 +4,7 @@ A black-and-white puzzle game. Drag and rotate shapes to rebuild the target pict
 
 - 100 levels in 10 packs of 10
 - Timed pack runs with best times, and 1–3 stars per level
-- **Play a friend**: head-to-head matches over the internet (Firebase Realtime Database)
+- **Versus**: head-to-head matches over the internet, with matchmaking or a private code (Firebase Realtime Database)
 - Works on phones (drag, two-finger twist) and computers (drag, scroll to rotate, right-click to lock)
 - No build step, no server, no dependencies: everything is in `index.html`
 
@@ -39,9 +39,9 @@ Progress (stars, best times, settings) is saved in each player's own browser.
 
 Link-preview sites need full URLs. Replace `og.png` in the `og:image` line of `index.html` with the full address, e.g. `https://kenedystatner.com/flip/og.png`.
 
-## Versus mode ("Play a friend")
+## Versus mode
 
-One player taps **Play a friend → Create a match** and shares the 4-letter code; the other joins with it. Both press **Ready**, a 3-2-1 countdown starts on both screens and the same level appears for both, with no match bar. The first player to press **Submit** gives the other 5 seconds; then their board submits itself. Results show both boards next to the target with an accuracy score. Higher accuracy wins; within 1%, whoever submitted first wins.
+**Find a match** pairs you with the next person who is also looking (one waiting seat; a seat goes stale after 15 seconds without a heartbeat, and searching gives up after 2 minutes). For a private game, one player taps **Versus → Create a private match** and shares the 4-letter code; the other joins with it. Both press **Ready**, a 3-2-1 countdown starts on both screens and the same level appears for both, with no match bar. The first player to press **Submit** gives the other 5 seconds; then their board submits itself. Results show both boards next to the target with an accuracy score. Higher accuracy wins; within 1%, whoever submitted first wins.
 
 It runs on the Firebase project `kenedystatner` (Realtime Database + Anonymous sign-in). Setup checklist:
 

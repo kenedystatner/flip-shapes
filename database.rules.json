@@ -1,5 +1,23 @@
 {
   "rules": {
+    "queue": {
+      "waiting": {
+        ".read": "auth != null",
+        ".write": "auth != null && (!newData.exists() || newData.child('uid').val() === auth.uid)",
+        ".validate": "newData.hasChildren(['uid', 'name', 'at'])",
+        "uid": { ".validate": "newData.isString()" },
+        "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 16" },
+        "at": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      },
+      "match": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && (newData.exists() || auth.uid === $uid)",
+          ".validate": "newData.isString() && newData.val().matches(/^[A-Z]{4}$/)"
+        }
+      }
+    },
     "rooms": {
       "$code": {
         ".read": "auth != null",

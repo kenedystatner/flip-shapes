@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Flip Shapes</title>
-<meta name="description" content="Flip Shapes: a black-and-white puzzle game. Drag and rotate shapes; where they overlap, the colours flip. Rebuild the target picture against the clock, or race a friend. 100 levels.">
+<meta name="description" content="Flip Shapes: a black-and-white puzzle game. Drag and rotate shapes; where they overlap, the colours flip. 100 levels, timed packs, and head-to-head versus with matchmaking.">
 <meta name="theme-color" content="#141414">
 <meta property="og:title" content="Flip Shapes">
 <meta property="og:description" content="Drag and rotate shapes; where they overlap, black and white flip. 100 puzzle levels and head-to-head matches.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="og.png">
+<meta property="og:image" content="https://kenedystatner.github.io/flip-shapes/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-512.png">
@@ -204,7 +204,7 @@ body.vshide #target{visibility:hidden}
       </div>
     </div>
     <div class="card ctl" style="display:grid;gap:12px">
-      <button class="vsbtn" id="vsbtn">Play a friend</button>
+      <button class="vsbtn" id="vsbtn">Versus: play someone</button>
       <div class="btns">
         <button id="rl" title="Rotate left (Q)" aria-label="Rotate left">⟲</button>
         <button id="rr" title="Rotate right (E)" aria-label="Rotate right">⟳</button>
@@ -219,7 +219,7 @@ body.vshide #target{visibility:hidden}
 </div>
 <footer style="margin-top:28px;font-size:14px;color:var(--mute)">Made by Kenedy Statner · <a href="https://kenedystatner.com" style="color:inherit">kenedystatner.com</a></footer>
 </div>
-<div class="modal" id="vsm" hidden role="dialog" aria-modal="true" aria-label="Play a friend"><div class="mbox" id="vsmb"></div></div>
+<div class="modal" id="vsm" hidden role="dialog" aria-modal="true" aria-label="Versus"><div class="mbox" id="vsmb"></div></div>
 <div class="modal" id="vsres" hidden role="dialog" aria-modal="true" aria-label="Match results"></div>
 <script>
 {
@@ -863,52 +863,147 @@ function hideModal(){vsEl('vsm').hidden=true}
 
 function openVersus(){
   if(vs){showLobby(lastRoom);return}
-  showModal(`<h3>Play a friend</h3>
+  if(mm){showSearching();return}
+  showModal(`<h3>Versus</h3>
     <label class="fl">Your name<input id="vsname" maxlength="16" autocomplete="nickname" value="${esc(myName())}" placeholder="Player"></label>
-    <button class="big" id="vscreate">Create a match</button>
-    <div class="or">or join with a code</div>
+    <button class="big" id="vsfind">Find a match</button>
+    <p class="hintl">Plays the next person who is also looking.</p>
+    <div class="or">or play a friend</div>
+    <button id="vscreate">Create a private match</button>
     <div class="row2"><input id="vscode" maxlength="4" autocapitalize="characters" placeholder="ABCD" aria-label="Match code"><button id="vsjoin">Join</button></div>
     <p class="err" id="vserr"></p>
     <button class="ghost" id="vsclose">Back to solo</button>`);
   vsEl('vsclose').onclick=hideModal;
+  vsEl('vsfind').onclick=quickMatch;
   vsEl('vscreate').onclick=()=>enter(null);
   vsEl('vsjoin').onclick=()=>enter(vsEl('vscode').value);
   vsEl('vscode').onkeydown=e=>{if(e.key==='Enter')enter(vsEl('vscode').value)};
 }
 function vsErr(t){const e=vsEl('vserr');if(e)e.textContent=t}
-async function enter(code){
-  const name=(vsEl('vsname').value||'').trim().slice(0,16)||'Player';
+function takeName(){
+  const i=vsEl('vsname'),name=((i&&i.value)||myName()||'').trim().slice(0,16)||'Player';
   try{localStorage.setItem('flipName',name)}catch(e){}
-  vsErr('Connecting…');
-  let db;try{db=await getDB()}catch(e){console.warn(e);vsErr('Play a friend needs the published website and an internet connection.');return}
-  const player={name,ready:0,on:true};
+  return name;
+}
+async function connect(){
+  try{return await getDB()}catch(e){console.warn(e);vsErr('Versus needs the published website and an internet connection.');return null}
+}
+async function makeRoom(db,name){
+  for(let t=0;t<6;t++){
+    const code=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');
+    const r=await db.txn('rooms/'+code,cur=>cur?undefined:{host:db.uid,created:db.now(),pool:'any',players:{[db.uid]:{name,ready:0,on:true}}});
+    if(r.committed)return code;
+  }
+  return null;
+}
+// enter a room: code null = create a private one. opts.auto = matchmade (both players start ready).
+async function enter(code,opts={}){
+  const name=opts.name||takeName();
+  if(!opts.name)vsErr('Connecting…');
+  const db=await connect();if(!db)return false;
+  const player={name,ready:opts.auto?1:0,on:true};
   try{
-    if(code==null){ // create
-      let ok=false;
-      for(let t=0;t<6&&!ok;t++){
-        code=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');
-        const r=await db.txn('rooms/'+code,cur=>cur?undefined:{host:db.uid,created:db.now(),pool:'any',players:{[db.uid]:player}});
-        ok=r.committed;
-      }
-      if(!ok){vsErr('Could not make a match code. Try again.');return}
+    if(code==null){
+      code=await makeRoom(db,name);
+      if(!code){vsErr('Could not make a match code. Try again.');return false}
+      if(opts.auto)await db.set('rooms/'+code+'/players/'+db.uid+'/ready',1);
     }else{
       code=code.trim().toUpperCase();
-      if(!/^[A-Z]{4}$/.test(code)){vsErr('Codes are 4 letters.');return}
+      if(!/^[A-Z]{4}$/.test(code)){vsErr('Codes are 4 letters.');return false}
       const r=await db.get('rooms/'+code);
-      if(!r){vsErr('No match with code '+code+'.');return}
+      if(!r){vsErr('No match with code '+code+'.');return false}
       if(r.host!==db.uid){ // claim the one guest seat (or keep it if it's already ours)
         const g=await db.txn('rooms/'+code+'/guest',cur=>cur==null?db.uid:undefined);
-        if(!g.committed&&r.guest!==db.uid){vsErr('That match is full.');return}
+        if(!g.committed&&r.guest!==db.uid){vsErr('That match is full.');return false}
       }
       await db.set('rooms/'+code+'/players/'+db.uid,player);
     }
-  }catch(e){vsErr('Could not connect: '+(e&&e.message||e));return}
+  }catch(e){vsErr('Could not connect: '+(e&&e.message||e));return false}
+  if(opts.onRoom)await opts.onRoom(code);
   db.onDisc('rooms/'+code+'/players/'+db.uid+'/on',false);
-  vs={code,uid:db.uid,phase:'lobby',n:0,done:new Set(),score:{me:0,them:0},sent:false,dropAt:0};
+  vs={code,uid:db.uid,phase:'lobby',n:0,done:new Set(),score:{me:0,them:0},sent:false,dropAt:0,random:!!opts.auto};
   document.body.classList.add('vs');
   setPausedOff();
   unsub=db.on('rooms/'+code,onRoom);
   clearInterval(vsTimer);vsTimer=setInterval(vsTick,100);
+  return true;
+}
+
+// ---------- matchmaking ----------
+// One waiting seat at queue/waiting. The next player who finds it fresh (heartbeat < 15 s old) takes it,
+// creates a room and posts the code to queue/match/<waiting uid>; the waiting player then joins as guest.
+const STALE=15000,BEAT=5000,MM_LIMIT=120000;
+let mm=null;
+function showSearching(){
+  if(!mm)return;
+  const t=Math.floor((DB?DB.now():Date.now())-mm.t0)/1000|0;
+  showModal(`<h3>Finding a match</h3>
+    <div class="code" style="font-size:40px;letter-spacing:.05em">${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</div>
+    <p class="status">Looking for another player…</p>
+    <p class="hintl">Keep this page open. When someone else taps Find a match, the game starts.</p>
+    <p class="err" id="vserr"></p>
+    <button class="ghost" id="vscancel">Cancel</button>`);
+  vsEl('vscancel').onclick=cancelSearch;
+}
+async function quickMatch(){
+  const name=takeName();vsErr('Connecting…');
+  const db=await connect();if(!db)return;
+  mm={name,t0:db.now(),offMatch:null,beat:0,clock:0,lastSeen:db.now(),busy:false};
+  showSearching();
+  mm.clock=setInterval(()=>{if(!mm)return;showSearching();if(db.now()-mm.t0>MM_LIMIT)giveUp()},1000);
+  // the waiting player hears about its room here
+  mm.offMatch=db.on('queue/match/'+db.uid,async code=>{
+    if(!mm||!code)return;
+    const me=mm;stopSearch(false);
+    await db.remove('queue/match/'+db.uid).catch(()=>{});
+    const ok=await enter(code,{name:me.name,auto:true});
+    if(!ok)openVersus();
+  });
+  await seek(db);
+  mm&&(mm.beat=setInterval(()=>heartbeat(db),BEAT));
+}
+async function seek(db){
+  if(!mm||mm.busy)return;mm.busy=true;
+  let claimed=null;const now=db.now();
+  try{
+    const r=await db.txn('queue/waiting',cur=>{
+      claimed=null;
+      if(cur&&cur.uid!==db.uid&&now-cur.at<STALE){claimed=cur;return null} // someone is waiting: take them
+      return {uid:db.uid,name:mm?mm.name:'Player',at:now};                // otherwise wait in the seat
+    });
+    if(!r.committed){mm&&(mm.busy=false);return}
+    if(claimed&&mm){
+      const me=mm;stopSearch(false);
+      const ok=await enter(null,{name:me.name,auto:true,onRoom:code=>db.set('queue/match/'+claimed.uid,code)});
+      if(!ok)openVersus();
+      return;
+    }
+    if(mm)mm.lastSeen=now;
+  }catch(e){vsErr('Connection problem, still trying…')}
+  mm&&(mm.busy=false);
+}
+async function heartbeat(db){
+  if(!mm)return;const now=db.now();
+  let mine=false;
+  try{
+    await db.txn('queue/waiting',cur=>{mine=false;if(cur&&cur.uid===db.uid){mine=true;return {...cur,at:now}}return undefined});
+  }catch(e){}
+  if(!mm)return;
+  if(mine)mm.lastSeen=now;
+  // our seat is gone (someone took it, or another player replaced a stale seat): if no room arrives soon, look again
+  else if(now-mm.lastSeen>BEAT*2)seek(db);
+}
+function stopSearch(removeSeat=true){
+  if(!mm)return;const m=mm;mm=null;
+  clearInterval(m.clock);clearInterval(m.beat);if(m.offMatch)m.offMatch();
+  if(removeSeat&&DB)DB.txn('queue/waiting',cur=>cur&&cur.uid===DB.uid?null:undefined).catch(()=>{});
+}
+function cancelSearch(){stopSearch(true);openVersus()}
+function giveUp(){
+  stopSearch(true);
+  showModal(`<h3>No one's around</h3><p class="hintl">Nobody else was looking for a match in the last 2 minutes. Try again, or create a private match and send a friend the code.</p>
+    <button class="big" id="vsagain">Try again</button><button class="ghost" id="vsback">Back</button>`);
+  vsEl('vsagain').onclick=quickMatch;vsEl('vsback').onclick=openVersus;
 }
 function setPausedOff(){paused=false;ready=false;document.body.classList.remove('paused')}
 
@@ -921,7 +1016,7 @@ function showLobby(r){
   const pool=(r&&r.pool)||'any';
   showModal(`<h3>Match code</h3>
     <div class="code" aria-label="Match code">${esc(vs.code)}</div>
-    <p class="hintl">Your friend opens this page, taps <b>Play a friend</b> and enters the code.</p>
+    <p class="hintl">${vs.random?'Matched with a random player.':'Your friend opens this page, taps <b>Versus</b> and enters the code.'}</p>
     <div class="plist">
       <div><b>${esc(m?m.name:'You')}</b> <span>(you)</span><i class="${rd(m)?'ok':''}">${rd(m)?'Ready':'Not ready'}</i></div>
       <div>${o?`<b>${esc(o.name)}</b><i class="${rd(o)?'ok':''}">${o.on===false?'Offline':rd(o)?'Ready':'Not ready'}</i>`:'<span>Empty seat</span>'}</div>
@@ -1005,7 +1100,7 @@ function renderBar(r){
   b.hidden=false;const o=opp(r);
   const subs=r&&r.match&&r.subs&&r.subs[r.match.n]||{};
   const os=!o?'not here':o.on===false?'has disconnected':subs[o.uid]?'has submitted':vs.phase==='count'?'is getting ready':'is building…';
-  b.innerHTML=`<div class="vsh"><span>Versus · ${esc(vs.code)}</span><span>${vs.score.me} – ${vs.score.them}</span></div>
+  b.innerHTML=`<div class="vsh"><span>${vs.random?'Matchmaking':'Versus · '+esc(vs.code)}</span><span>${vs.score.me} – ${vs.score.them}</span></div>
     <div class="vso"><b>${esc(o?o.name:'Opponent')}</b> ${esc(os)}</div>
     <div class="vst" id="vst"></div>
     <button class="big" id="vssub" ${vs.phase!=='play'?'disabled':''}>${vs.phase==='sent'||vs.phase==='results'?'Submitted':'Submit'}</button>
