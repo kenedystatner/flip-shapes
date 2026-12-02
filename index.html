@@ -60,7 +60,9 @@ button:disabled{opacity:.35;cursor:default}
 .packsec>.help{margin:0 0 14px}
 .packs{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));align-items:start}
 body.vs .packsec{display:none}
-.pack{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:8px 10px}
+.pack{position:relative;overflow:hidden;isolation:isolate;background:var(--card);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:12px 10px}
+.pack .art{position:absolute;z-index:-1;right:62px;top:50%;width:78px;height:78px;transform:translateY(-50%) rotate(-8deg);fill:var(--ink);opacity:.1;pointer-events:none}
+.pack:has(.drawer.open) .art{top:42px}
 .pack.cur{border-color:var(--ink)}
 .pack .pn{font-weight:900;line-height:1.1}
 .pack .pb{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
@@ -768,10 +770,26 @@ function renderCluster(){
 $('cluster').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)practise(+b.dataset.i)};
 // packs start folded except the one you're in; tap a pack's name to open or close it
 const openPacks=new Set();
+// faint picture behind each pack card (viewBox 0 0 100 100, filled with the ink colour)
+const PACK_ART={
+ 'First steps':'<ellipse cx="34" cy="62" rx="11" ry="17"/><circle cx="27" cy="38" r="4"/><circle cx="35" cy="36" r="4"/><circle cx="42" cy="40" r="3.5"/><ellipse cx="66" cy="44" rx="11" ry="17"/><circle cx="59" cy="20" r="4"/><circle cx="67" cy="18" r="4"/><circle cx="74" cy="22" r="3.5"/>',
+ 'Getting tricky':'<rect x="22" y="44" width="40" height="34" rx="2"/><rect x="12" y="76" width="60" height="8" rx="3"/><rect x="22" y="66" width="40" height="5" fill-opacity=".4"/><path d="M60 40 86 14 90 18 64 44Z"/><path d="M86 4l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z"/>',
+ 'Symbols':'<path d="M38 8l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2Z"/><path d="M60 52h10v12h12v10H70v12H60V74H48V64h12Z"/>',
+ 'Checkmate':'<path d="M10 10h20v20H10ZM50 10h20v20H50ZM30 30h20v20H30ZM70 30h20v20H70ZM10 50h20v20H10ZM50 50h20v20H50ZM30 70h20v20H30ZM70 70h20v20H70Z"/><path fill-rule="evenodd" d="M10 10h80v80H10ZM13 13v74h74V13Z"/>',
+ 'Expert':'<path fill-rule="evenodd" d="M50 6a44 44 0 1 0 .1 0ZM50 18a32 32 0 1 1-.1 0ZM50 30a20 20 0 1 0 .1 0ZM50 40a10 10 0 1 1-.1 0Z"/>',
+ 'Pictures':'<path fill-rule="evenodd" d="M8 16h84v68H8ZM16 24v52h68V24Z"/><path d="M18 74 42 40 58 62 66 52 82 74Z"/><circle cx="70" cy="36" r="7"/>',
+ 'Mosaic':'<path d="M30 8 46 24 30 40 14 24ZM70 8 86 24 70 40 54 24ZM50 30 66 46 50 62 34 46ZM30 52 46 68 30 84 14 68ZM70 52 86 68 70 84 54 68Z"/>',
+ 'Legends':'<path d="M50 4 57 16V64H43V16Z"/><rect x="26" y="64" width="48" height="8" rx="3"/><rect x="45" y="72" width="10" height="16"/><circle cx="50" cy="92" r="6"/>',
+ 'Gallery':'<path fill-rule="evenodd" d="M22 10h56v50H22ZM29 17v36h42V17Z"/><path d="M34 60h8L28 96h-8ZM58 60h8l14 36h-8Z"/><rect x="47" y="60" width="6" height="36"/><circle cx="44" cy="30" r="6"/><path d="M32 50 46 36 56 46 62 40 70 50Z"/>',
+ 'Century':'<path d="M28 8h44v18a22 22 0 0 1-44 0Z"/><path fill-rule="evenodd" d="M14 12h16v6H20c0 10 4 16 10 18v6c-10-2-16-12-16-30ZM86 12H70v6h10c0 10-4 16-10 18v6c10-2 16-12 16-30Z"/><rect x="45" y="48" width="10" height="20"/><rect x="30" y="68" width="40" height="10" rx="2"/><rect x="24" y="80" width="52" height="10" rx="2"/>',
+ 'Animals':'<ellipse cx="50" cy="66" rx="20" ry="17"/><ellipse cx="24" cy="42" rx="9" ry="12"/><ellipse cx="40" cy="26" rx="9" ry="12"/><ellipse cx="60" cy="26" rx="9" ry="12"/><ellipse cx="76" cy="42" rx="9" ry="12"/>',
+ 'Flags':'<rect x="16" y="8" width="6" height="88" rx="2"/><path d="M22 12c14-6 22 6 36 0s20-4 30 0v40c-10-4-16-6-30 0s-22-6-36 0Z"/>',
+ 'Halloween':'<path fill-rule="evenodd" d="M50 26c-6-4-18-4-26 2-12 8-14 32-2 48 8 10 20 12 28 8 8 4 20 2 28-8 12-16 10-40-2-48-8-6-20-6-26-2ZM32 46l10 6-10 6ZM68 46l-10 6 10 6ZM30 66h40l-6 8-6-5-8 6-8-6-6 5Z"/><path d="M47 26c0-8 2-14 8-18l4 3c-5 4-6 9-6 15Z"/>'
+};
 function renderLevels(){
   if(!renderLevels.seen){renderLevels.seen=1;openPacks.add(PACKS.findIndex(p=>p.lv.includes(L)))}
   renderCluster();
-  $('levels').innerHTML=PACKS.map((p,k)=>{const o=openPacks.has(k);return `<div class="pack${run&&run.k===k?' cur':''}">
+  $('levels').innerHTML=PACKS.map((p,k)=>{const o=openPacks.has(k);return `<div class="pack${run&&run.k===k?' cur':''}">${PACK_ART[p.name]?`<svg class="art" viewBox="0 0 100 100" aria-hidden="true">${PACK_ART[p.name]}</svg>`:''}
     <button class="tog" data-t="${k}" aria-expanded="${o}" aria-controls="dr${k}"><span class="chev" aria-hidden="true"></span><span><span class="pn">${p.name}</span><span class="pb" style="display:block">${p.lv.reduce((a,i)=>a+(starBest[i]||0),0)}/${p.lv.length*3} ★ · ${best[k]?'best '+fmt(best[k]):'not raced'}</span></span></button>
     <button class="play" data-k="${k}" aria-label="Play ${p.name} timed">Play</button>
     <div class="drawer${o?' open':''}" id="dr${k}"><div><div class="levels">${p.lv.map(i=>`<button data-i="${i}" ${starBest[i]?`data-s="${'★'.repeat(starBest[i])}"`:''} class="${solved.includes(i)?'done':''} ${i===L?'cur':''}" aria-label="Practise level ${i+1}: ${LEVELS[i].name}" ${o?'':'tabindex="-1"'}>${i+1}</button>`).join('')}</div></div></div></div>`}).join('');
