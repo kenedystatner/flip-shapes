@@ -2,7 +2,7 @@
 
 A black-and-white puzzle game. Drag and rotate shapes to rebuild the target picture; wherever shapes overlap, black and white flip. Only how the shapes sit against each other counts, not where they are on the board.
 
-- 100 levels in 10 packs of 10
+- 130 levels in 13 packs of 10, including Animals, Flags and Halloween
 - Timed pack runs with best times, and 1–3 stars per level
 - **Versus**: head-to-head matches over the internet, with matchmaking or a private code (Firebase Realtime Database)
 - Works on phones (drag, two-finger twist) and computers (drag, scroll to rotate, right-click to lock)
@@ -51,3 +51,15 @@ It runs on the Firebase project `kenedystatner` (Realtime Database + Anonymous s
 4. **Rules:** Realtime Database → Rules tab → replace everything with the contents of `database.rules.json` → Publish.
 
 Versus mode needs the published site; it can't connect from inside the claude.ai preview. To test it on one computer without Firebase, open the page with `?local` at the end of the address in two tabs of the same browser.
+
+### Rounds and health
+
+Each player starts a match on **100**. Every round the less accurate player loses health: the accuracy gap in points (at least 5) times the round multiplier (1×, 1.5×, 2×, 2.5× …). Within 1 point is a tie and the later submitter takes the minimum. Rounds continue automatically until someone reaches 0. The host's screen does the scoring and writes it to the room, so both players always see the same numbers.
+
+### Ranking
+
+Matchmaking games are ranked; private code matches are not. Everyone starts at 1000 (Elo, K = 32). Tiers: Bronze, Silver (950+), Gold (1100+), Platinum (1250+), Diamond (1400+). The Versus menu shows your rank and a top-25 leaderboard. There is no server checking results, so a determined cheater could fake a rating; proper protection would need Firebase Cloud Functions (paid Blaze plan).
+
+### Testing versus without Firebase
+
+`python3 server.py <folder> 8765` (kept outside the repo) serves the game with a stand-in database; open `http://localhost:8765/index.html?local` in two tabs.

@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Flip Shapes</title>
-<meta name="description" content="Flip Shapes: a black-and-white puzzle game. Drag and rotate shapes; where they overlap, the colours flip. 100 levels, timed packs, and head-to-head versus with matchmaking.">
+<meta name="description" content="Flip Shapes: a black-and-white puzzle game. Drag and rotate shapes; where they overlap, the colours flip. 130 levels, timed packs, and ranked head-to-head versus.">
 <meta name="theme-color" content="#141414">
 <meta property="og:title" content="Flip Shapes">
-<meta property="og:description" content="Drag and rotate shapes; where they overlap, black and white flip. 100 puzzle levels and head-to-head matches.">
+<meta property="og:description" content="Drag and rotate shapes; where they overlap, black and white flip. 130 puzzle levels and head-to-head matches.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://kenedystatner.github.io/flip-shapes/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -55,7 +55,11 @@ button:disabled{opacity:.35;cursor:default}
 .levels button{width:44px;padding:0}
 .levels button.done{background:var(--ink);color:var(--bg)}
 .levels button.cur{outline:3px solid var(--red);outline-offset:2px}
-.packs{display:grid;gap:8px}
+.packsec{margin-top:28px}
+.packsec h2{font-weight:900;font-size:24px;margin:0 0 4px;color:var(--ink)}
+.packsec>.help{margin:0 0 14px}
+.packs{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));align-items:start}
+body.vs .packsec{display:none}
 .pack{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:8px 10px}
 .pack.cur{border-color:var(--ink)}
 .pack .pn{font-weight:900;line-height:1.1}
@@ -122,7 +126,7 @@ body.paused .ctl .btns{pointer-events:none;opacity:.4}
 @media(prefers-reduced-motion:reduce){.meter i{transition:none}}
 .vsbtn{background:var(--ink);color:var(--bg);font-size:17px}
 .vsbtn:hover{background:var(--ink);opacity:.9}
-body.vs .vsbtn,body.vs .stat,body.vs .meter,body.vs .clockrow,body.vs #cluster,body.vs #hint,body.vs #levels,body.vs .ctl h2,body.vs #reset{display:none}
+body.vs .vsbtn,body.vs .stat,body.vs .meter,body.vs .clockrow,body.vs #cluster,body.vs #hint,body.vs #reset{display:none}
 body.vshide #target{visibility:hidden}
 .vst{font-weight:900;color:var(--red);min-height:1.2em}
 .vst:empty{display:none}
@@ -163,6 +167,22 @@ body.vshide #target{visibility:hidden}
 .plist i.ok{color:var(--ink);background:#ffd84a;color:#141414;padding:2px 8px;border-radius:99px}
 .status{margin:0;font-weight:700}
 .tally{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+.rankline{margin:0;font-size:14px;color:var(--mute)}
+.rankline b,.rankchg b{color:var(--ink)}
+.rankchg{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+.rankchg.up{color:#1f7a3a}.rankchg.down{color:var(--red)}
+.board{list-style:none;margin:0;padding:0;display:grid;gap:4px;max-height:52vh;overflow:auto}
+.board li{display:grid;grid-template-columns:2em minmax(0,1fr) auto 3.2em 3.6em;gap:8px;align-items:baseline;padding:8px 10px;border:2px solid var(--line);border-radius:10px;font-variant-numeric:tabular-nums}
+.board li.you{border-color:var(--ink)}
+.board .pos{font-weight:900}.board .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board .tr{font-size:12px;color:var(--mute)}.board b{text-align:right}.board small{text-align:right;color:var(--mute)}
+.hp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;font-size:14px;align-items:baseline}
+.hp b{font-variant-numeric:tabular-nums;font-size:16px}
+.hp i{grid-column:1/-1;height:10px;border:2px solid var(--ink);border-radius:99px;overflow:hidden}
+.hp u{display:block;height:100%;background:var(--ink);transition:width .6s cubic-bezier(.2,.8,.3,1)}
+.hp.them u{background:var(--red)}
+.hps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(prefers-reduced-motion:reduce){.hp u{transition:none}}
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .trio figure{margin:0;border:2px solid var(--line);border-radius:12px;padding:6px;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
 .trio figure.best{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
@@ -212,11 +232,15 @@ body.vshide #target{visibility:hidden}
         <button id="hint" title="Show outline (H)">Hint</button>
       </div>
       <div class="btns" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button id="grid" class="on">Grid</button><button id="snd" class="on">Sound</button><button id="reset">Reset</button></div>
-      <div><h2>Packs: Play races the clock; open a pack to practise one level</h2><div class="packs" id="levels"></div></div>
       <p class="help">Drag to move. Twist with two fingers on a phone, or scroll on a computer, to rotate (scrolling turns the selected piece anywhere on the board). Buried piece? Pick it from the tray under the board, or lock the ones on top. Right-click a shape to lock it, right-click again to unlock. Keys: arrows move, Q/E rotate, L lock.</p>
     </div>
   </div>
 </div>
+<section class="packsec" aria-labelledby="packh">
+  <h2 id="packh">Level packs</h2>
+  <p class="help">Play races the clock through a whole pack. Open a pack to practise any single level.</p>
+  <div class="packs" id="levels"></div>
+</section>
 <footer style="margin-top:28px;font-size:14px;color:var(--mute)">Made by Kenedy Statner · <a href="https://kenedystatner.com" style="color:inherit">kenedystatner.com</a></footer>
 </div>
 <div class="modal" id="vsm" hidden role="dialog" aria-modal="true" aria-label="Versus"><div class="mbox" id="vsmb"></div></div>
@@ -232,6 +256,7 @@ const st=(s,x,y,r=0)=>({t:'star',w:s,h:s,x,y,r});
 const tr=(s,x,y,r=0)=>({t:'tri',w:s,h:s,x,y,r});
 const sh=t=>(s,x,y,r=0)=>({t,w:s,h:s,x,y,r});
 const pl=sh('plus'),hx=sh('hex'),ar=sh('arrow'),se=sh('semi'),ht=sh('heart');
+const mo=sh('moon'),lf=sh('leaf'),dr=sh('drop'),qu=sh('quarter'),gh=sh('ghost'),bt=sh('bat'),bo=sh('bolt'),cv=sh('chevron');
 // scattered starting layout for a target: same pieces, spread around the board at clear angles (seeded, so it's the same every time)
 function scatter(target,seed){
   let x=seed*9301+49297;const rnd=()=>(x=(x*9301+49297)%233280)/233280;
@@ -342,8 +367,8 @@ const LEVELS=[
   target:[hx(300,200,200),hx(300,200,200,30),tr(220,200,200),tr(220,200,200,180),ci(110,200,200),ci(50,200,200)],start:scatter([hx(300,200,200),hx(300,200,200,30),tr(220,200,200),tr(220,200,200,180),ci(110,200,200),ci(50,200,200)],108)},
  {name:'Olympic',tip:'Three linked rings in a row. Six circles.',
   target:[ci(140,110,200),ci(100,110,200),ci(140,200,200),ci(100,200,200),ci(140,290,200),ci(100,290,200)],start:scatter([ci(140,110,200),ci(100,110,200),ci(140,200,200),ci(100,200,200),ci(140,290,200),ci(100,290,200)],115)},
- {name:'Castle',tip:'A wall, three battlements and an arched door.',
-  target:[rc(260,140,200,250),sq(60,100,150),sq(60,200,150),sq(60,300,150),se(80,200,230),rc(80,70,200,290)],start:scatter([rc(260,140,200,250),sq(60,100,150),sq(60,200,150),sq(60,300,150),se(80,200,230),rc(80,70,200,290)],122)},
+ {name:'Castle',tip:'A wall between two towers, battlements, an arched door, and a flag on a pole.',
+  target:[rc(200,140,200,250),rc(60,180,70,230),rc(60,180,330,230),sq(40,70,120),sq(40,330,120),se(80,200,240),rc(80,60,200,290),rc(6,60,200,150),tr(50,230,140,90)],start:scatter([rc(200,140,200,250),rc(60,180,70,230),rc(60,180,330,230),sq(40,70,120),sq(40,330,120),se(80,200,240),rc(80,60,200,290),rc(6,60,200,150),tr(50,230,140,90)],122)},
  {name:'Rocket',tip:'Nose, body, window, two fins and a flame.',
   target:[tr(120,200,90),rc(100,200,200,220),ci(50,200,180),tr(80,140,300),tr(80,260,300),tr(60,200,350,180)],start:scatter([tr(120,200,90),rc(100,200,200,220),ci(50,200,180),tr(80,140,300),tr(80,260,300),tr(60,200,350,180)],129)},
  {name:'Face',tip:'Head, eyes, pupils and a smile.',
@@ -446,6 +471,66 @@ const LEVELS=[
   target:[ci(240,200,200),se(240,140,200,270),se(120,230,140,90),se(120,170,260,270),ci(30,200,140),ci(30,200,260)],start:scatter([ci(240,200,200),se(240,140,200,270),se(120,230,140,90),se(120,170,260,270),ci(30,200,140),ci(30,200,260)],770)},
  {name:'100',tip:'Level 100. Write the number in a frame.',
   target:[sq(360,200,200),rc(30,140,80,200),ci(110,190,200),ci(60,190,200),ci(110,310,200),ci(60,310,200)],start:scatter([sq(360,200,200),rc(30,140,80,200),ci(110,190,200),ci(60,190,200),ci(110,310,200),ci(60,310,200)],787)},
+ {name:'Goldfish',tip:'A leaf body, a tail that bites into it, a fin and an eye.',
+  target:[lf(240,180,200,90),tr(120,300,200,270),qu(60,170,130),ci(30,110,190)],start:scatter([lf(240,180,200,90),tr(120,300,200,270),qu(60,170,130),ci(30,110,190)],900)},
+ {name:'Snail',tip:'A shell of rings sitting on a long foot, with a feeler.',
+  target:[ci(180,170,210),ci(120,170,210),ci(60,170,210),rc(260,40,210,290),rc(10,70,320,230,15)],start:scatter([ci(180,170,210),ci(120,170,210),ci(60,170,210),rc(260,40,210,290),rc(10,70,320,230,15)],919)},
+ {name:'Penguin',tip:'A body, a white belly, eyes and a beak.',
+  target:[dr(300,200,200,180),lf(160,200,240),ci(30,170,140),ci(30,230,140),tr(40,200,170,180)],start:scatter([dr(300,200,200,180),lf(160,200,240),ci(30,170,140),ci(30,230,140),tr(40,200,170,180)],938)},
+ {name:'Butterfly II',tip:'Four leaf wings crossing over a thin body.',
+  target:[lf(200,140,170,135),lf(200,260,170,45),lf(140,150,270,45),lf(140,250,270,135),rc(16,200,200,220)],start:scatter([lf(200,140,170,135),lf(200,260,170,45),lf(140,150,270,45),lf(140,250,270,135),rc(16,200,200,220)],957)},
+ {name:'Turtle',tip:'A shell with a hexagon, a head and two legs.',
+  target:[se(240,200,200),hx(100,200,190),ci(70,330,240),rc(40,60,130,270),rc(40,60,270,270)],start:scatter([se(240,200,200),hx(100,200,190),ci(70,330,240),rc(40,60,130,270),rc(40,60,270,270)],976)},
+ {name:'Rabbit',tip:'Long ears dipping into the head, eyes and a nose.',
+  target:[ci(180,200,250),lf(160,170,110,345),lf(160,230,110,15),ci(24,170,240),ci(24,230,240),tr(30,200,270,180)],start:scatter([ci(180,200,250),lf(160,170,110,345),lf(160,230,110,15),ci(24,170,240),ci(24,230,240),tr(30,200,270,180)],995)},
+ {name:'Fox',tip:'A pointed face, two ears, two eyes and a nose.',
+  target:[tr(260,200,220,180),tr(100,130,110),tr(100,270,110),ci(30,160,190),ci(30,240,190),tr(40,200,300,180)],start:scatter([tr(260,200,220,180),tr(100,130,110),tr(100,270,110),ci(30,160,190),ci(30,240,190),tr(40,200,300,180)],1014)},
+ {name:'Whale',tip:'A body, a tail, an eye and a spout of drops.',
+  target:[lf(320,190,230,90),tr(110,350,230,90),ci(24,90,220),dr(60,200,90),dr(40,160,110),dr(40,240,110)],start:scatter([lf(320,190,230,90),tr(110,350,230,90),ci(24,90,220),dr(60,200,90),dr(40,160,110),dr(40,240,110)],1033)},
+ {name:'Peacock',tip:'Four leaf feathers fanned around one point, and a body.',
+  target:[lf(260,200,170),lf(260,200,170,45),lf(260,200,170,90),lf(260,200,170,135),dr(120,200,300)],start:scatter([lf(260,200,170),lf(260,200,170,45),lf(260,200,170,90),lf(260,200,170,135),dr(120,200,300)],1052)},
+ {name:'Lion',tip:'A spiky mane, a face, eyes, a nose and a mouth.',
+  target:[st(330,200,200),ci(200,200,200),ci(30,160,180),ci(30,240,180),tr(40,200,220,180),se(60,200,260,180)],start:scatter([st(330,200,200),ci(200,200,200),ci(30,160,180),ci(30,240,180),tr(40,200,220,180),se(60,200,260,180)],1071)},
+ {name:'Turkey',tip:'A flag with a crescent and a star.',
+  target:[rc(320,200,200,200),mo(120,170,200),st(60,240,200)],start:scatter([rc(320,200,200,200),mo(120,170,200),st(60,240,200)],1090)},
+ {name:'Greenland',tip:'Two halves and a circle that flips across the line.',
+  target:[rc(320,200,200,200),rc(320,100,200,250),ci(140,160,200)],start:scatter([rc(320,200,200,200),rc(320,100,200,250),ci(140,160,200)],1109)},
+ {name:'Czechia',tip:'Two halves and a triangle pointing in from the left.',
+  target:[rc(320,200,200,200),rc(320,100,200,250),tr(180,100,200,90)],start:scatter([rc(320,200,200,200),rc(320,100,200,250),tr(180,100,200,90)],1128)},
+ {name:'Israel',tip:'Two stripes and a six-pointed star.',
+  target:[rc(320,220,200,200),rc(320,20,200,120),rc(320,20,200,280),tr(110,200,200),tr(110,200,200,180)],start:scatter([rc(320,220,200,200),rc(320,20,200,120),rc(320,20,200,280),tr(110,200,200),tr(110,200,200,180)],1147)},
+ {name:'Canada',tip:'Two side bars and a leaf in the middle.',
+  target:[rc(320,180,200,200),rc(80,180,80,200),rc(80,180,320,200),lf(110,200,200)],start:scatter([rc(320,180,200,200),rc(80,180,80,200),rc(80,180,320,200),lf(110,200,200)],1166)},
+ {name:'Korea',tip:'A circle split by a half, with two small circles curling it.',
+  target:[rc(320,220,200,200),ci(120,200,200),se(120,200,170),ci(60,170,200),ci(60,230,200)],start:scatter([rc(320,220,200,200),ci(120,200,200),se(120,200,170),ci(60,170,200),ci(60,230,200)],1185)},
+ {name:'Panama',tip:'Four quarters, two of them filled, and two stars.',
+  target:[rc(320,200,200,200),rc(160,100,120,150),rc(160,100,280,250),st(50,120,250),st(50,280,150)],start:scatter([rc(320,200,200,200),rc(160,100,120,150),rc(160,100,280,250),st(50,120,250),st(50,280,150)],1204)},
+ {name:'Laos',tip:'A flag, a wide band and a circle across it.',
+  target:[rc(320,200,200,200),rc(320,100,200,200),ci(80,200,200)],start:scatter([rc(320,200,200,200),rc(320,100,200,200),ci(80,200,200)],1223)},
+ {name:'Brazil',tip:'A diamond, a circle inside and a tilted band.',
+  target:[rc(340,220,200,200),sq(150,200,200,45),ci(110,200,200),rc(120,14,200,200,15)],start:scatter([rc(340,220,200,200),sq(150,200,200,45),ci(110,200,200),rc(120,14,200,200,15)],1242)},
+ {name:'Trinidad',tip:'A flag with a thick diagonal band and a thinner one inside it.',
+  target:[rc(320,200,200,200),rc(300,60,200,200,30),rc(300,30,200,200,30)],start:scatter([rc(320,200,200,200),rc(300,60,200,200,30),rc(300,30,200,200,30)],1261)},
+ {name:'Ghost',tip:'A ghost with two eyes and an open mouth.',
+  target:[gh(240,200,210),ci(40,170,170),ci(40,230,170),ci(50,200,240)],start:scatter([gh(240,200,210),ci(40,170,170),ci(40,230,170),ci(50,200,240)],1280)},
+ {name:'Pumpkin',tip:'Three overlapping circles, two eyes and a stem.',
+  target:[ci(200,150,220),ci(200,250,220),ci(200,200,220),tr(50,160,190),tr(50,240,190),rc(20,50,200,110)],start:scatter([ci(200,150,220),ci(200,250,220),ci(200,200,220),tr(50,160,190),tr(50,240,190),rc(20,50,200,110)],1299)},
+ {name:'Bat moon',tip:'A full moon with a bat crossing it, and a small bat.',
+  target:[ci(260,200,200),bt(240,200,220),bt(120,300,90)],start:scatter([ci(260,200,200),bt(240,200,220),bt(120,300,90)],1318)},
+ {name:'Witch hat',tip:'A pointed hat, a brim, a band and a moon.',
+  target:[tr(220,200,170),rc(300,30,200,250),rc(120,20,200,230),mo(80,300,80)],start:scatter([tr(220,200,170),rc(300,30,200,250),rc(120,20,200,230),mo(80,300,80)],1337)},
+ {name:'Candy corn',tip:'A triangle with two stripes across it.',
+  target:[tr(260,200,210),rc(170,40,200,230),rc(90,40,200,160)],start:scatter([tr(260,200,210),rc(170,40,200,230),rc(90,40,200,160)],1356)},
+ {name:'Spider web',tip:'Four rings and four threads. Eight pieces.',
+  target:[ci(300,200,200),ci(220,200,200),ci(140,200,200),ci(60,200,200),rc(300,8,200,200),rc(300,8,200,200,45),rc(300,8,200,200,90),rc(300,8,200,200,135)],start:scatter([ci(300,200,200),ci(220,200,200),ci(140,200,200),ci(60,200,200),rc(300,8,200,200),rc(300,8,200,200,45),rc(300,8,200,200,90),rc(300,8,200,200,135)],1375)},
+ {name:'Black cat',tip:'A head, two ears and two leaf eyes.',
+  target:[ci(180,200,220),tr(80,140,140),tr(80,260,140),lf(40,170,210),lf(40,230,210)],start:scatter([ci(180,200,220),tr(80,140,140),tr(80,260,140),lf(40,170,210),lf(40,230,210)],1394)},
+ {name:'Tombstone',tip:'A rounded stone with a cross over the seam, on the ground.',
+  target:[se(200,200,150),rc(200,140,200,270),pl(70,200,200),rc(320,30,200,350)],start:scatter([se(200,200,150),rc(200,140,200,270),pl(70,200,200),rc(320,30,200,350)],1413)},
+ {name:'Haunted house',tip:'A house, a roof, a door, two windows, the moon and a bat.',
+  target:[sq(200,200,260),tr(240,200,110),rc(40,60,200,330),sq(40,150,230),sq(40,250,230),mo(60,320,60),bt(80,80,80)],start:scatter([sq(200,200,260),tr(240,200,110),rc(40,60,200,330),sq(40,150,230),sq(40,250,230),mo(60,320,60),bt(80,80,80)],1432)},
+ {name:'Skull',tip:'A skull, a jaw, two eye sockets, a nose and teeth.',
+  target:[ci(220,200,180),rc(120,80,200,290),ci(60,160,180),ci(60,240,180),tr(40,200,230,180),rc(8,40,180,300),rc(8,40,220,300)],start:scatter([ci(220,200,180),rc(120,80,200,290),ci(60,160,180),ci(60,240,180),tr(40,200,230,180),rc(8,40,180,300),rc(8,40,220,300)],1451)},
 ];
 const PACKS=[
  {name:'First steps',lv:[0,1,2,3,4,5,6,7,8,9]},
@@ -457,7 +542,10 @@ const PACKS=[
  {name:'Mosaic',lv:[60,61,62,63,64,65,66,67,68,69]},
  {name:'Legends',lv:[70,71,72,73,74,75,76,77,78,79]},
  {name:'Gallery',lv:[80,81,82,83,84,85,86,87,88,89]},
- {name:'Century',lv:[90,91,92,93,94,95,96,97,98,99]}];
+ {name:'Century',lv:[90,91,92,93,94,95,96,97,98,99]},
+ {name:'Animals',lv:[100,101,102,103,104,105,106,107,108,109]},
+ {name:'Flags',lv:[110,111,112,113,114,115,116,117,118,119]},
+ {name:'Halloween',lv:[120,121,122,123,124,125,126,127,128,129]}];
 const HINT_MS=15000;
 const $=id=>document.getElementById(id);
 const board=$('board'),bctx=board.getContext('2d'),tcv=$('target'),tctx=tcv.getContext('2d');
@@ -480,6 +568,14 @@ function shapeD(p){
     case 'plus':{const t=R/3;return poly([[-t,-R],[t,-R],[t,-t],[R,-t],[R,t],[t,t],[t,R],[-t,R],[-t,t],[-R,t],[-R,-t],[-t,-t]])}
     case 'arrow':return poly([[-R,-R*.22],[0,-R*.22],[0,-R*.6],[R,0],[0,R*.6],[0,R*.22],[-R,R*.22]]);
     case 'semi':return `M${-R} ${f(R/2)}A${R} ${R} 0 0 1 ${R} ${f(R/2)}Z`;
+    case 'moon':return `M${f(R*.25)} ${-R}A${R} ${R} 0 1 0 ${f(R*.25)} ${R}A${f(R*.78)} ${f(R*1.05)} 0 0 1 ${f(R*.25)} ${-R}Z`;
+    case 'leaf':return `M0 ${-R}Q${f(R*1.05)} 0 0 ${R}Q${f(-R*1.05)} 0 0 ${-R}Z`;
+    case 'drop':return `M0 ${-R}L${f(R*.52)} ${f(R*.04)}A${f(R*.6)} ${f(R*.6)} 0 1 1 ${f(-R*.52)} ${f(R*.04)}Z`;
+    case 'quarter':{const h=f(p.w/2);return `M${-h} ${h}L${-h} ${-h}A${p.w} ${p.w} 0 0 1 ${h} ${h}Z`}
+    case 'ghost':{const k=[[.8,1],[.53,.72],[.27,1],[0,.72],[-.27,1],[-.53,.72],[-.8,1]];return `M${f(-R*.8)} ${f(-R*.2)}A${f(R*.8)} ${f(R*.8)} 0 0 1 ${f(R*.8)} ${f(-R*.2)}`+k.map(([x,y])=>`L${f(R*x)} ${f(R*y)}`).join('')+'Z'}
+    case 'bat':return poly([[-1,-.25],[-.62,-.42],[-.32,-.22],[-.16,-.5],[-.07,-.3],[.07,-.3],[.16,-.5],[.32,-.22],[.62,-.42],[1,-.25],[.78,.12],[.55,.02],[.4,.3],[.18,.18],[0,.42],[-.18,.18],[-.4,.3],[-.55,.02],[-.78,.12]].map(([x,y])=>[R*x,R*y]));
+    case 'bolt':return poly([[-.05,-1],[.55,-1],[.15,-.15],[.55,-.15],[-.35,1],[-.05,.18],[-.45,.18]].map(([x,y])=>[R*x,R*y]));
+    case 'chevron':return poly([[-1,-.55],[0,.15],[1,-.55],[1,-.05],[0,.65],[-1,-.05]].map(([x,y])=>[R*x,R*y]));
     case 'heart':return `M0 ${f(R*.9)}C${f(-R*.35)} ${f(R*.6)} ${-R} ${f(R*.15)} ${-R} ${f(-R*.35)}C${-R} ${f(-R*.8)} ${f(-R*.45)} ${-R} 0 ${f(-R*.55)}C${f(R*.45)} ${-R} ${R} ${f(-R*.8)} ${R} ${f(-R*.35)}C${R} ${f(R*.15)} ${f(R*.35)} ${f(R*.6)} 0 ${f(R*.9)}Z`;
   }
 }
@@ -649,7 +745,7 @@ function update(check){
       for(let i=0;i<ns;i++)setTimeout(()=>{blip([523,659,784][i],.25,.07,'triangle');buzz(15)},180+i*160)},reduce?0:750);
     blip(523,.12,.06);blip(784,.18,.05,'triangle',.08);buzz([20,40,30]);renderLevels();}
 }
-const NAMES={rect:'Square',circle:'Circle',tri:'Triangle',star:'Star',hex:'Hexagon',plus:'Plus',arrow:'Arrow',semi:'Half circle',heart:'Heart'};
+const NAMES={moon:'Moon',leaf:'Leaf',drop:'Drop',quarter:'Quarter circle',ghost:'Ghost',bat:'Bat',bolt:'Lightning',chevron:'Chevron',rect:'Square',circle:'Circle',tri:'Triangle',star:'Star',hex:'Hexagon',plus:'Plus',arrow:'Arrow',semi:'Half circle',heart:'Heart'};
 function icon(p){
   const m=Math.max(p.w,p.h),v=m*.72;
   return `<svg viewBox="${-v} ${-v} ${2*v} ${2*v}" aria-hidden="true"><path transform="rotate(${p.r})" d="${shapeD(p)}"/></svg>`;
@@ -781,6 +877,8 @@ $('next').onclick=()=>{
   run.step++;load(PACKS[run.k].lv[run.step]);resume()};
 $('next2').onclick=()=>startPack(run.k+1);
 $('levels').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  const toBoard=()=>document.querySelector('.boardbox').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+  if(b.dataset.t==null)setTimeout(toBoard,0); // the board is above the pack list, so bring it back into view
   if(b.dataset.t!=null){const k=+b.dataset.t,o=!openPacks.has(k);o?openPacks.add(k):openPacks.delete(k);
     b.setAttribute('aria-expanded',o);const d=$('dr'+k);d.classList.toggle('open',o);d.querySelectorAll('button').forEach(x=>o?x.removeAttribute('tabindex'):x.setAttribute('tabindex','-1'));blip(o?520:400,.04,.04);return}
   if(b.dataset.k!=null)startPack(+b.dataset.k);else practise(+b.dataset.i)};
@@ -802,8 +900,8 @@ const FB_CFG={apiKey:"AIzaSyAILrp6jkBrznPzkFdEZJ1S71Tlh2Q2Nsw",authDomain:"kened
   storageBucket:"kenedystatner.firebasestorage.app",messagingSenderId:"2301243729",appId:"1:2301243729:web:de3b4a0df6b5c3085e6370"};
 const FB_SDK='https://www.gstatic.com/firebasejs/13.4.0/';
 const GRACE=5000,COUNT=3500,DROP=10000;
-const POOLS={any:[0,99],easy:[0,29],medium:[30,69],hard:[70,99]};
-const POOL_NAMES={any:'Any level',easy:'Easy (1–30)',medium:'Medium (31–70)',hard:'Hard (71–100)'};
+const POOLS={any:[0,129],easy:[0,29],medium:[30,69],hard:[70,99],themes:[100,129]};
+const POOL_NAMES={any:'Any level',easy:'Easy (1–30)',medium:'Medium (31–70)',hard:'Hard (71–100)',themes:'Animals, flags & Halloween (101–130)'};
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let DB=null;
 
@@ -819,31 +917,41 @@ async function firebaseDB(){
     get:async p=>(await D.get(R(p))).val(),
     set:(p,v)=>D.set(R(p),v),update:(p,o)=>D.update(R(p),o),remove:p=>D.remove(R(p)),
     txn:async(p,fn)=>{const r=await D.runTransaction(R(p),fn);return {committed:r.committed}},
+    top:async(p,child,n)=>{const v=(await D.get(D.query(R(p),D.orderByChild(child),D.limitToLast(n)))).val()||{};return Object.entries(v).map(([k,x])=>({id:k,...x})).sort((a,b)=>b[child]-a[child])},
+    onConn:cb=>D.onValue(R('.info/connected'),x=>{if(x.val())cb()}),
     onDisc:(p,v)=>D.onDisconnect(R(p)).set(v),
     cancelDisc:p=>D.onDisconnect(R(p)).cancel()};
 }
-function localDB(){ // test double: shared through localStorage between tabs of one browser
-  const KEY='flipVsLocalDb',ls=[],disc=new Map();
+function localDB(){ // test double for "?local": talks to a local test server (/db) with Firebase-like semantics
+  const sid=Math.random().toString(36).slice(2,10);
   let uid;try{uid=sessionStorage.getItem('flipVsUid')}catch(e){}
   if(!uid){uid='u'+Math.random().toString(36).slice(2,9);try{sessionStorage.setItem('flipVsUid',uid)}catch(e){}}
-  const st=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}};
-  const save=s=>{localStorage.setItem(KEY,JSON.stringify(s))};
   const parts=p=>p.split('/').filter(Boolean);
-  const getP=(o,p)=>{for(const k of parts(p)){if(o==null)return null;o=o[k]}return o===undefined?null:o};
-  const setP=(o,p,v)=>{const ks=parts(p),last=ks.pop();for(const k of ks){if(o[k]==null||typeof o[k]!=='object')o[k]={};o=o[k]}
-    if(v==null)delete o[last];else o[last]=JSON.parse(JSON.stringify(v))};
-  const notify=()=>{const s=st();for(const l of ls){const v=getP(s,l.p),j=JSON.stringify(v);if(j!==l.last){l.last=j;l.cb(v==null?null:JSON.parse(j))}}};
-  addEventListener('storage',e=>{if(e.key===KEY)notify()});
-  const write=f=>{const s=st();f(s);save(s);setTimeout(notify,0)};
-  addEventListener('pagehide',()=>{if(disc.size)write(s=>{for(const [p,v] of disc)setP(s,p,v)})});
+  const getP=(o,p)=>{for(const k of parts(p)){if(o==null||typeof o!=='object')return null;o=o[k]}return o===undefined?null:o};
+  let cache={},cv=-1;const ls=[];
+  const take=(v,st)=>{if(v>=cv){cv=v;cache=st||{};setTimeout(notify,0)}}; // ignore replies older than what we have
+  const notify=()=>{for(const l of ls){const v=getP(cache,l.p),j=JSON.stringify(v);if(j!==l.last){l.last=j;l.cb(v==null?null:JSON.parse(j))}}};
+  const es=new EventSource('/db/stream?sid='+sid),conn=[];
+  es.onmessage=e=>{const d=JSON.parse(e.data);take(d.v,d.state)};
+  es.onopen=()=>conn.forEach(f=>f());
+  // every reply carries the whole state, so the local copy is current right after our own writes (as with Firebase)
+  const post=b=>fetch('/db/op',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sid,...b})}).then(r=>r.json()).then(r=>{take(r.v,r.state);return r});
+  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
   return {uid,now:()=>Date.now(),
-    on:(p,cb)=>{const l={p,cb,last:undefined};ls.push(l);setTimeout(notify,0);return ()=>{const i=ls.indexOf(l);if(i>=0)ls.splice(i,1)}},
-    get:async p=>getP(st(),p),
-    set:async(p,v)=>write(s=>setP(s,p,v)),
-    update:async(p,o)=>write(s=>{for(const k in o)setP(s,p+'/'+k,o[k])}),
-    remove:async p=>write(s=>setP(s,p,null)),
-    txn:async(p,fn)=>{const s=st(),nv=fn(getP(s,p));if(nv===undefined)return {committed:false};setP(s,p,nv);save(s);setTimeout(notify,0);return {committed:true}},
-    onDisc:async(p,v)=>{disc.set(p,v)},cancelDisc:async p=>{disc.delete(p)}};
+    on:(p,cb)=>{const l={p,cb,last:undefined};ls.push(l);post({op:'cas',path:'',expect:'\u0000never'});return ()=>{const i=ls.indexOf(l);if(i>=0)ls.splice(i,1)}},
+    get:async p=>(await post({op:'cas',path:p,expect:'\u0000never'})).current,
+    set:async(p,v)=>{await post({op:'set',path:p,value:v})},
+    update:async(p,o)=>{await post({op:'update',path:p,value:o})},
+    remove:async p=>{await post({op:'remove',path:p})},
+    txn:async(p,fn)=>{ // like Firebase: run on the local copy first, retry with the server's value on conflict
+      let cur=getP(cache,p);
+      for(let i=0;i<25;i++){const nv=fn(cur==null?null:JSON.parse(JSON.stringify(cur)));if(nv===undefined)return {committed:false};
+        const r=await post({op:'cas',path:p,expect:cur,value:nv});if(r.ok)return {committed:true};
+        if(same(r.current,cur))return {committed:false};cur=r.current}
+      return {committed:false}},
+    top:async(p,child,n)=>{const v=(await post({op:'cas',path:p,expect:'\u0000never'})).current||{};return Object.entries(v).map(([k,x])=>({id:k,...x})).sort((a,b)=>b[child]-a[child]).slice(0,n)},
+    onConn:cb=>{conn.push(cb);return ()=>{const i=conn.indexOf(cb);if(i>=0)conn.splice(i,1)}},
+    onDisc:async(p,v)=>{await post({op:'ondisc',path:p,value:v})},cancelDisc:async p=>{await post({op:'canceldisc',path:p})}};
 }
 async function getDB(){
   if(DB)return DB;
@@ -866,18 +974,31 @@ function openVersus(){
   if(mm){showSearching();return}
   showModal(`<h3>Versus</h3>
     <label class="fl">Your name<input id="vsname" maxlength="16" autocomplete="nickname" value="${esc(myName())}" placeholder="Player"></label>
+    <p class="rankline" id="vsrank"></p>
     <button class="big" id="vsfind">Find a match</button>
-    <p class="hintl">Plays the next person who is also looking.</p>
+    <p class="hintl">Ranked: plays the next person who is also looking. Winning raises your rating.</p>
     <div class="or">or play a friend</div>
     <button id="vscreate">Create a private match</button>
     <div class="row2"><input id="vscode" maxlength="4" autocapitalize="characters" placeholder="ABCD" aria-label="Match code"><button id="vsjoin">Join</button></div>
     <p class="err" id="vserr"></p>
+    <button id="vsboard">Leaderboard</button>
     <button class="ghost" id="vsclose">Back to solo</button>`);
   vsEl('vsclose').onclick=hideModal;
   vsEl('vsfind').onclick=quickMatch;
+  vsEl('vsboard').onclick=showBoard;
+  getDB().then(db=>db.get('ranks/'+db.uid)).then(r=>{const e=vsEl('vsrank');if(e)e.innerHTML='Your rank: <b>'+esc(rankTxt(r&&r.rating||R0))+'</b>'+(r?' · '+(r.w||0)+'–'+(r.l||0):' · unranked yet')}).catch(()=>{});
   vsEl('vscreate').onclick=()=>enter(null);
   vsEl('vsjoin').onclick=()=>enter(vsEl('vscode').value);
   vsEl('vscode').onkeydown=e=>{if(e.key==='Enter')enter(vsEl('vscode').value)};
+}
+async function showBoard(){
+  showModal(`<h3>Leaderboard</h3><p class="hintl">Top players from ranked matchmaking.</p><ol class="board" id="vsbl"><li>Loading…</li></ol><p class="err" id="vserr"></p><button class="ghost" id="vsback">Back</button>`);
+  vsEl('vsback').onclick=openVersus;
+  const db=await connect();if(!db){vsEl('vsbl').innerHTML='';return}
+  try{
+    const rows=await db.top('ranks','rating',25);
+    vsEl('vsbl').innerHTML=rows.length?rows.map((p,i)=>`<li class="${p.id===db.uid?'you':''}"><span class="pos">${i+1}</span><span class="nm">${esc(p.name)}${p.id===db.uid?' (you)':''}</span><span class="tr">${tierOf(p.rating)}</span><b>${Math.round(p.rating)}</b><small>${p.w||0}–${p.l||0}</small></li>`).join(''):'<li>No ranked matches yet. Be the first.</li>';
+  }catch(e){vsErr('Could not load the leaderboard.')}
 }
 function vsErr(t){const e=vsEl('vserr');if(e)e.textContent=t}
 function takeName(){
@@ -888,10 +1009,10 @@ function takeName(){
 async function connect(){
   try{return await getDB()}catch(e){console.warn(e);vsErr('Versus needs the published website and an internet connection.');return null}
 }
-async function makeRoom(db,name){
+async function makeRoom(db,name,random){
   for(let t=0;t<6;t++){
     const code=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');
-    const r=await db.txn('rooms/'+code,cur=>cur?undefined:{host:db.uid,created:db.now(),pool:'any',players:{[db.uid]:{name,ready:0,on:true}}});
+    const r=await db.txn('rooms/'+code,cur=>cur?undefined:{host:db.uid,created:db.now(),pool:'any',random:!!random,players:{[db.uid]:{name,ready:0,on:true}}});
     if(r.committed)return code;
   }
   return null;
@@ -904,7 +1025,7 @@ async function enter(code,opts={}){
   const player={name,ready:opts.auto?1:0,on:true};
   try{
     if(code==null){
-      code=await makeRoom(db,name);
+      code=await makeRoom(db,name,opts.auto);
       if(!code){vsErr('Could not make a match code. Try again.');return false}
       if(opts.auto)await db.set('rooms/'+code+'/players/'+db.uid+'/ready',1);
     }else{
@@ -921,7 +1042,9 @@ async function enter(code,opts={}){
   }catch(e){vsErr('Could not connect: '+(e&&e.message||e));return false}
   if(opts.onRoom)await opts.onRoom(code);
   db.onDisc('rooms/'+code+'/players/'+db.uid+'/on',false);
-  vs={code,uid:db.uid,phase:'lobby',n:0,done:new Set(),score:{me:0,them:0},sent:false,dropAt:0,random:!!opts.auto};
+  const onPath='rooms/'+code+'/players/'+db.uid+'/on';
+  const offConn=db.onConn(()=>{if(vs&&vs.code===code){db.onDisc(onPath,false);db.set(onPath,true).catch(()=>{})}});
+  vs={offConn,code,uid:db.uid,phase:'lobby',n:0,done:new Set(),score:{me:0,them:0},sent:false,dropAt:0,random:!!opts.auto};
   document.body.classList.add('vs');
   setPausedOff();
   unsub=db.on('rooms/'+code,onRoom);
@@ -932,7 +1055,7 @@ async function enter(code,opts={}){
 // ---------- matchmaking ----------
 // One waiting seat at queue/waiting. The next player who finds it fresh (heartbeat < 15 s old) takes it,
 // creates a room and posts the code to queue/match/<waiting uid>; the waiting player then joins as guest.
-const STALE=20000,BEAT=5000,MM_LIMIT=120000;
+const STALE=20000,BEAT=5000,MM_LIMIT=120000,NOSHOW=8000;
 let mm=null;
 function showSearching(){
   if(!mm)return;
@@ -978,7 +1101,9 @@ async function seek(db){
     if(claimed&&mm){
       const me=mm;stopSearch(false);
       const ok=await enter(null,{name:me.name,auto:true,onRoom:code=>db.set('queue/match/'+claimed.uid,code)});
-      if(!ok)openVersus();
+      if(!ok){openVersus();return}
+      const code=vs.code;
+      setTimeout(async()=>{if(vs&&vs.code===code&&!opp(lastRoom)){await leave();quickMatch()}},NOSHOW);
       return;
     }
     if(mm)mm.lastSeen=now;
@@ -1024,7 +1149,7 @@ function showLobby(r){
       <div><b>${esc(m?m.name:'You')}</b> <span>(you)</span><i class="${rd(m)?'ok':''}">${rd(m)?'Ready':'Not ready'}</i></div>
       <div>${o?`<b>${esc(o.name)}</b><i class="${rd(o)?'ok':''}">${o.on===false?'Offline':rd(o)?'Ready':'Not ready'}</i>`:'<span>Empty seat</span>'}</div>
     </div>
-    ${vs.score.me+vs.score.them?`<p class="tally">Score: you ${vs.score.me} – ${vs.score.them} ${esc(o?o.name:'them')}</p>`:''}
+    ${vs.score.me+vs.score.them?`<p class="tally">Matches: you ${vs.score.me} – ${vs.score.them} ${esc(o?o.name:'them')}</p>`:''}
     <label class="fl">Levels ${host?'':'<span>(host picks)</span>'}<select id="vspool" ${host?'':'disabled'}>${Object.keys(POOLS).map(k=>`<option value="${k}" ${k===pool?'selected':''}>${POOL_NAMES[k]}</option>`).join('')}</select></label>
     <p class="status">${status}</p>
     <button class="big" id="vsready" ${rd(m)||!o?'disabled':''}>${rd(m)?'Ready ✓':'Ready'}</button>
@@ -1034,58 +1159,31 @@ function showLobby(r){
   if(host)vsEl('vspool').onchange=e=>DB.set('rooms/'+vs.code+'/pool',e.target.value);
 }
 
-function onRoom(r){
-  if(!vs)return;
-  if(!r){DB.cancelDisc('rooms/'+vs.code+'/players/'+vs.uid+'/on');exitVersus();showModal(`<h3>Match closed</h3><p class="hintl">The host left, so the match ended.</p><button class="big" id="vsok">OK</button>`);vsEl('vsok').onclick=hideModal;return}
-  if(!me(r)){exitVersus();return}
-  lastRoom=r;
-  const o=opp(r),m=r.match;
-  // host starts the next match once both players are ready for it
-  const next=(m?m.n:0)+1;
-  if(r.host===vs.uid&&o&&o.on!==false&&me(r).ready>=next&&o.ready>=next&&!vs.starting){
-    vs.starting=next;
-    const [a,b]=POOLS[r.pool]||POOLS.any;let lvl;
-    do{lvl=a+Math.floor(Math.random()*(b-a+1))}while(m&&lvl===m.level&&b>a);
-    DB.set('rooms/'+vs.code+'/match',{n:next,level:lvl,startAt:DB.now()+COUNT});
-  }
-  if(m&&m.n>vs.n){startMatch(m);}
-  if(vs.phase==='lobby'){showLobby(r)}
-  // disconnect watch during a match
-  if((!o||o.on===false)&&m&&(vs.phase==='play'||vs.phase==='sent'||vs.phase==='count')){if(!vs.dropAt)vs.dropAt=DB.now()+DROP}else vs.dropAt=0;
-  const subs=m&&r.subs&&r.subs[m.n]||{};
-  if(m&&vs.phase!=='results'&&subs[vs.uid]&&o&&subs[o.uid])showResults(r);
-  renderBar(r);
-}
-
-function startMatch(m){
-  vs.n=m.n;vs.phase='count';vs.sent=false;vs.starting=0;vs.dropAt=0;vs.level=m.level;
-  hideModal();vsEl('vsres').hidden=true;
-  load(m.level);setPausedOff();
-  won=true;vsHide=true;document.body.classList.add('vshide');sel=-1;update();
-}
-
 function snapshot(){return pieces.map(p=>({t:p.t,w:p.w,h:p.h,x:p.x,y:p.y,r:p.r}))}
 async function submit(auto){
   if(!vs||vs.sent||vs.phase!=='play')return;
   vs.sent=true;vs.phase='sent';won=true;sel=-1;update();
-  const m=lastRoom.match,t=DB.now();
+  const n=vs.n,t=DB.now();
   blip(auto?300:660,.12,.07);buzz(20);
-  await DB.set('rooms/'+vs.code+'/subs/'+m.n+'/'+vs.uid,{p:snapshot(),at:t,auto:!!auto});
-  await DB.txn('rooms/'+vs.code+'/match/firstAt',cur=>cur==null?t:undefined);
+  await DB.set('rooms/'+vs.code+'/subs/'+n+'/'+vs.uid,{p:snapshot(),at:t,auto:!!auto});
+  // keyed by round, so a slow write can never leak into the next round
+  await DB.txn('rooms/'+vs.code+'/firsts/'+n,cur=>cur==null?t:undefined);
   renderBar(lastRoom);
 }
 
 function vsTick(){
   if(!vs||!lastRoom)return;
   const now=DB.now(),m=lastRoom.match,ban=vsEl('vsban');
+  if(vs.phase==='results'&&vs.pending){const t=vsEl('vsnext');if(t)t.textContent='Round '+vs.pending.round+' ('+fmtMult(vs.pending.mult)+' damage) in '+Math.max(0,Math.ceil((vs.pending.startAt-COUNT-now)/1000))+'s';}
   if(vs.phase==='count'&&m){
     const left=m.startAt-now;
     if(left<=0){vs.phase='play';vsHide=false;won=false;document.body.classList.remove('vshide');blip(880,.15,.08);buzz(25);update();renderBar(lastRoom)}
     else{const s=Math.ceil(left/1000);if(s!==vs.lastBeep&&s<=3){vs.lastBeep=s;blip(520,.08,.06)}
       ban.hidden=false;ban.className='vsban big';ban.textContent=s>3?'Get ready…':String(s);return}
   }
-  if(vs.phase==='play'&&m&&m.firstAt&&!vs.sent){
-    const left=m.firstAt+GRACE-now;
+  const firstAt=lastRoom.firsts&&lastRoom.firsts[vs.n];
+  if(vs.phase==='play'&&firstAt&&!vs.sent){
+    const left=firstAt+GRACE-now;
     ban.hidden=false;ban.className='vsban hurry';
     ban.textContent=(opp(lastRoom)?opp(lastRoom).name:'They')+' submitted! '+Math.max(0,left/1000).toFixed(1)+'s';
     const vt=vsEl('vst');if(vt)vt.textContent='Submit in '+Math.max(0,left/1000).toFixed(1)+'s or it sends itself';
@@ -1093,22 +1191,9 @@ function vsTick(){
     return;
   }
   if(vs.phase==='sent'){ban.hidden=false;ban.className='vsban';ban.textContent='Submitted. Waiting for '+(opp(lastRoom)?opp(lastRoom).name:'your friend')+'…';
-    if(vs.dropAt&&now>vs.dropAt)showResults(lastRoom,true);return}
+    if(vs.dropAt&&now>vs.dropAt)dropWin(lastRoom);return}
   if(vs.phase==='play'&&vs.dropAt&&now>vs.dropAt){submit(false);return}
   ban.hidden=true;
-}
-
-function renderBar(r){
-  const b=vsEl('vsbar');if(!vs){b.hidden=true;return}
-  b.hidden=false;const o=opp(r);
-  const subs=r&&r.match&&r.subs&&r.subs[r.match.n]||{};
-  const os=!o?'not here':o.on===false?'has disconnected':subs[o.uid]?'has submitted':vs.phase==='count'?'is getting ready':'is building…';
-  b.innerHTML=`<div class="vsh"><span>${vs.random?'Matchmaking':'Versus · '+esc(vs.code)}</span><span>${vs.score.me} – ${vs.score.them}</span></div>
-    <div class="vso"><b>${esc(o?o.name:'Opponent')}</b> ${esc(os)}</div>
-    <div class="vst" id="vst"></div>
-    <button class="big" id="vssub" ${vs.phase!=='play'?'disabled':''}>${vs.phase==='sent'||vs.phase==='results'?'Submitted':'Submit'}</button>
-    <button class="ghost" id="vsleave2">Leave match</button>`;
-  vsEl('vssub').onclick=()=>submit(false);vsEl('vsleave2').onclick=leave;
 }
 
 // accuracy of a board against a level's target, using the same "relative position" matching as solo play
@@ -1129,36 +1214,161 @@ function paint(cv,ps,sh){
   const w=Math.round(cv.clientWidth*(window.devicePixelRatio||1))||300;cv.width=cv.height=w;
   draw(cv.getContext('2d'),(ps||[]).map(p=>({...p,x:p.x+sh.x,y:p.y+sh.y})),w/N);
 }
-function showResults(r,dropped){
+// ---------- rounds & health ----------
+// Each player starts a match on 100. Every round the less accurate player loses health:
+//   damage = max(5, accuracy gap in points) × round multiplier   (multiplier = 1, 1.5, 2, 2.5 …)
+// Within 1 point counts as a tie: the later submitter takes the minimum 5 × multiplier.
+// The host does the scoring and writes it to the room, so both screens always show the same numbers.
+const HP0=100,NEXT_GAP=7000,MIN_DMG=5;
+// ---------- ranking ----------
+// Matchmaking games are ranked (private code matches are not). Everyone starts at 1000; Elo with K = 32.
+const R0=1000,KF=32;
+const TIERS=[[0,'Bronze'],[950,'Silver'],[1100,'Gold'],[1250,'Platinum'],[1400,'Diamond']];
+const tierOf=r=>{let t=TIERS[0][1];for(const [min,n] of TIERS)if(r>=min)t=n;return t};
+const rankTxt=r=>tierOf(r)+' · '+Math.round(r);
+async function rateMatch(r,winner){ // host only: returns {uid:{from,to,tier}} and writes both ranks
+  const ids=Object.keys(r.players),out={};
+  const cur=await Promise.all(ids.map(id=>DB.get('ranks/'+id).catch(()=>null)));
+  const R=ids.map((_,i)=>cur[i]&&cur[i].rating||R0);
+  const e0=1/(1+10**((R[1]-R[0])/400));
+  const s0=winner===ids[0]?1:0,d=Math.round(KF*(s0-e0));
+  const now=DB.now(),last=vs.code+':'+r.game.g;
+  await Promise.all(ids.map((id,i)=>{
+    const won=winner===id,to=Math.max(0,R[i]+(i===0?d:-d)),c=cur[i]||{w:0,l:0};
+    out[id]={from:R[i],to};
+    return DB.set('ranks/'+id,{name:r.players[id].name,rating:to,w:(c.w||0)+(won?1:0),l:(c.l||0)+(won?0:1),room:vs.code,last,at:now}).catch(e=>console.warn('rank write',e));
+  }));
+  return out;
+}
+const multFor=round=>1+0.5*(round-1);
+const fmtMult=m=>(m%1?m.toFixed(1):m)+'×';
+
+function onRoom(r){
+  if(!vs)return;
+  if(!r){DB.cancelDisc('rooms/'+vs.code+'/players/'+vs.uid+'/on');exitVersus();showModal(`<h3>Match closed</h3><p class="hintl">The host left, so the match ended.</p><button class="big" id="vsok">OK</button>`);vsEl('vsok').onclick=hideModal;return}
+  if(!me(r)){exitVersus();return}
+  lastRoom=r;
+  const o=opp(r),m=r.match,host=r.host===vs.uid;
+  const next=(m?m.n:0)+1;
+  // host starts the next round once both players are ready for it
+  if(host&&o&&o.on!==false&&me(r).ready>=next&&o.ready>=next&&vs.starting!==next){vs.starting=next;hostStartRound(r,next)}
+  // a new round arrived: start it now, or after the current results have had their time on screen
+  if(m&&m.n>vs.n&&(!vs.pending||vs.pending.n!==m.n)){
+    const wait=m.startAt-COUNT-DB.now();
+    if(vs.phase==='results'&&wait>0){vs.pending=m;clearTimeout(vs.pendT);vs.pendT=setTimeout(()=>{if(vs&&vs.pending&&vs.pending.n===m.n){vs.pending=null;startMatch(m)}},wait)}
+    else startMatch(m);
+  }
+  if(vs.phase==='lobby')showLobby(r);
+  // disconnect watch during a round
+  if((!o||o.on===false)&&m&&['play','sent','count'].includes(vs.phase)){if(!vs.dropAt)vs.dropAt=DB.now()+DROP}else vs.dropAt=0;
+  const subs=m&&r.subs&&r.subs[m.n]||{};
+  if(host&&m&&o&&subs[vs.uid]&&subs[o.uid]&&!(r.results&&r.results[m.n])&&vs.scored!==m.n){vs.scored=m.n;hostScore(r)}
+  const res=m&&r.results&&r.results[m.n];
+  if(res&&!vs.done.has(m.n))showResults(r,res);
+  renderBar(r);
+}
+
+function hostStartRound(r,n){
+  const o=opp(r),g=r.game,newGame=!g||g.over;
+  const round=newGame?1:g.round+1;
+  const used=newGame?[]:(g.used||[]);
+  const [a,b]=POOLS[r.pool]||POOLS.any;
+  const free=[];for(let i=a;i<=b;i++)if(!used.includes(i)&&!(r.match&&r.match.level===i))free.push(i);
+  const pick=free.length?free:[...Array(b-a+1)].map((_,k)=>a+k);
+  const level=pick[Math.floor(Math.random()*pick.length)];
+  const game={g:newGame?((g&&g.g)||0)+1:g.g,round,hp:newGame?{[vs.uid]:HP0,[o.uid]:HP0}:g.hp,used:[...used,level].slice(-60)};
+  // round 2+ of a game: leave the last results on screen for a few seconds first
+  const delay=(!newGame&&r.match&&r.results&&r.results[r.match.n])?NEXT_GAP:0;
+  DB.update('rooms/'+vs.code,{game,match:{n,level,round,mult:multFor(round),g:game.g,startAt:DB.now()+delay+COUNT}});
+}
+
+async function hostScore(r){
+  const m=r.match,o=opp(r),subs=r.subs[m.n],mine=subs[vs.uid],theirs=subs[o.uid];
+  const a=accuracy(mine.p,m.level).acc,b=accuracy(theirs.p,m.level).acc;
+  const gap=Math.abs(a-b)*100;
+  let loser,why;
+  if(gap<1){loser=mine.at<=theirs.at?o.uid:vs.uid;why='tie'}else{loser=a>b?o.uid:vs.uid;why='acc'}
+  const dmg=Math.round(Math.max(MIN_DMG,gap<1?0:gap)*m.mult);
+  const hp={...r.game.hp};hp[loser]=Math.max(0,(hp[loser]??HP0)-dmg);
+  const over=hp[loser]<=0?(loser===vs.uid?o.uid:vs.uid):null;
+  const acc={[vs.uid]:Math.round(a*1000)/10,[o.uid]:Math.round(b*1000)/10};
+  const rank=over&&r.random?await rateMatch(r,over):null;
+  DB.set('rooms/'+vs.code+'/results/'+m.n,{acc,loser,dmg,hp,over,why,mult:m.mult,round:m.round,...(rank?{rank}:{})});
+  DB.update('rooms/'+vs.code+'/game',{hp,over});
+}
+
+function startMatch(m){
+  vs.n=m.n;vs.phase='count';vs.sent=false;vs.dropAt=0;vs.level=m.level;vs.pending=null;
+  hideModal();vsEl('vsres').hidden=true;
+  load(m.level);setPausedOff();
+  won=true;vsHide=true;document.body.classList.add('vshide');sel=-1;update();
+}
+
+function hpBars(r,hp){
+  const o=opp(r)||{name:'Opponent'},h=hp||(r.game&&r.game.hp)||{};
+  const row=(name,v,cls)=>`<div class="hp ${cls}"><span>${esc(name)}</span><b>${v??HP0}</b><i><u style="width:${Math.max(0,v??HP0)}%"></u></i></div>`;
+  return row('You',h[vs.uid],'me')+row(o.name,o.uid?h[o.uid]:HP0,'them');
+}
+
+function renderBar(r){
+  const b=vsEl('vsbar');if(!vs){b.hidden=true;return}
+  b.hidden=false;const o=opp(r),m=r&&r.match;
+  const subs=m&&r.subs&&r.subs[m.n]||{};
+  const os=!o?'not here':o.on===false?'has disconnected':subs[o.uid]?'has submitted':vs.phase==='count'?'is getting ready':'is building…';
+  const head=m&&r.game&&!r.game.over?`Round ${m.round} · ${fmtMult(m.mult)} damage`:(vs.random?'Matchmaking':'Versus · '+esc(vs.code));
+  b.innerHTML=`<div class="vsh"><span>${head}</span><span>${vs.random?'':esc(vs.code)}</span></div>
+    ${r&&r.game?hpBars(r):''}
+    <div class="vso"><b>${esc(o?o.name:'Opponent')}</b> ${esc(os)}</div>
+    <div class="vst" id="vst"></div>
+    <button class="big" id="vssub" ${vs.phase!=='play'?'disabled':''}>${vs.phase==='sent'||vs.phase==='results'?'Submitted':'Submit'}</button>
+    <button class="ghost" id="vsleave2">Leave match</button>`;
+  vsEl('vssub').onclick=()=>submit(false);vsEl('vsleave2').onclick=leave;
+}
+
+function showResults(r,res,dropped){
   const m=r.match;if(!m||vs.done.has(m.n))return;
   vs.done.add(m.n);vs.phase='results';vsEl('vsban').hidden=true;
   const o=opp(r)||{name:'Opponent'},subs=r.subs&&r.subs[m.n]||{};
   const mine=subs[vs.uid],theirs=o.uid&&subs[o.uid];
   const A=accuracy(mine&&mine.p,m.level),B=theirs?accuracy(theirs.p,m.level):{acc:0,shift:{x:0,y:0}};
-  let win;
-  if(!theirs)win='me';
-  else if(Math.abs(A.acc-B.acc)<.01)win=(mine.at<=theirs.at)?'me':'them';
-  else win=A.acc>B.acc?'me':'them';
-  vs.score[win]++;
+  const iLost=res.loser===vs.uid,over=res.over,iWon=over===vs.uid;
+  if(over){vs.score[iWon?'me':'them']++}
   const first=theirs&&mine?(mine.at<=theirs.at?'me':'them'):'';
   const tag=(who,s)=>[first===who?'First to submit':'',s&&s.auto?'Time ran out':''].filter(Boolean).join(' · ');
+  const accTxt=who=>{const v=res.acc&&res.acc[who==='me'?vs.uid:o.uid];return v==null?'—':v.toFixed(1)+'%'};
+  const title=over?(iWon?'You win the match!':esc(o.name)+' wins the match'):(iLost?'You lose '+res.dmg:esc(o.name)+' loses '+res.dmg);
+  const why=res.why==='drop'?esc(o.name)+' disconnected':res.why==='tie'?`Tie on accuracy: later submit takes ${MIN_DMG} × ${fmtMult(res.mult)}`:
+    `Accuracy gap ${(Math.abs((res.acc[vs.uid]||0)-((o.uid&&res.acc[o.uid])||0))).toFixed(1)} × ${fmtMult(res.mult)} damage`;
   const box=vsEl('vsres');box.hidden=false;
   box.innerHTML=`<div class="rbox">
-    <h3 class="${win==='me'?'w':'l'}">${win==='me'?'You win!':esc(o.name)+' wins'}</h3>
-    <p class="hintl">Level ${m.level+1}: ${esc(LEVELS[m.level].name)}${Math.abs(A.acc-B.acc)<.01&&theirs?' · tie on accuracy, first to submit wins':''}${dropped||!theirs?' · '+esc(o.name)+' disconnected':''}</p>
+    <h3 class="${(over?iWon:!iLost)?'w':'l'}">${title}</h3>
+    <p class="hintl">Round ${res.round}: ${esc(LEVELS[m.level].name)} · ${why}</p>
     <div class="trio">
       <figure><canvas id="rc0"></canvas><figcaption><b>Target</b></figcaption></figure>
-      <figure class="${win==='me'?'best':''}"><canvas id="rc1"></canvas><figcaption><b>You</b><span class="acc">${(A.acc*100).toFixed(1)}%</span><small>${tag('me',mine)}</small></figcaption></figure>
-      <figure class="${win==='them'?'best':''}"><canvas id="rc2"></canvas><figcaption><b>${esc(o.name)}</b><span class="acc">${theirs?(B.acc*100).toFixed(1)+'%':'—'}</span><small>${tag('them',theirs)}</small></figcaption></figure>
+      <figure class="${!iLost?'best':''}"><canvas id="rc1"></canvas><figcaption><b>You</b><span class="acc">${accTxt('me')}</span><small>${tag('me',mine)}</small></figcaption></figure>
+      <figure class="${iLost?'best':''}"><canvas id="rc2"></canvas><figcaption><b>${esc(o.name)}</b><span class="acc">${accTxt('them')}</span><small>${tag('them',theirs)}</small></figcaption></figure>
     </div>
-    <p class="tally">Score: you ${vs.score.me} – ${vs.score.them} ${esc(o.name)}</p>
-    <button class="big" id="vsre">Rematch</button>
+    <div class="hps">${hpBars(r,res.hp)}</div>
+    ${over&&res.rank&&res.rank[vs.uid]?`<p class="rankchg ${res.rank[vs.uid].to>=res.rank[vs.uid].from?'up':'down'}">Ranked: ${Math.round(res.rank[vs.uid].from)} → <b>${Math.round(res.rank[vs.uid].to)}</b> (${res.rank[vs.uid].to>=res.rank[vs.uid].from?'+':''}${Math.round(res.rank[vs.uid].to-res.rank[vs.uid].from)}) · ${tierOf(res.rank[vs.uid].to)}${tierOf(res.rank[vs.uid].to)!==tierOf(res.rank[vs.uid].from)?(res.rank[vs.uid].to>res.rank[vs.uid].from?' · promoted!':' · demoted'):''}</p>`:''}
+    ${over?`<p class="tally">Matches: you ${vs.score.me} – ${vs.score.them} ${esc(o.name)}</p>
+      <button class="big" id="vsre">Rematch</button>`:`<p class="status" id="vsnext">Next round starting soon…</p>`}
     <button class="ghost" id="vsleave3">Leave match</button></div>`;
   requestAnimationFrame(()=>{paint(vsEl('rc0'),LEVELS[m.level].target,{x:0,y:0});paint(vsEl('rc1'),mine&&mine.p,A.shift);paint(vsEl('rc2'),theirs&&theirs.p,B.shift)});
-  if(win==='me'){celebrate();blip(523,.15,.07);blip(659,.15,.07,'triangle',.12);blip(784,.25,.07,'triangle',.24)}else{blip(330,.2,.06);blip(262,.3,.06,'triangle',.18)}
-  vsEl('vsre').onclick=()=>{box.hidden=true;vs.phase='lobby';DB.set('rooms/'+vs.code+'/players/'+vs.uid+'/ready',m.n+1);showLobby(lastRoom)};
+  const good=over?iWon:!iLost;
+  if(good){if(over)celebrate();blip(523,.15,.07);blip(659,.15,.07,'triangle',.12);blip(784,.25,.07,'triangle',.24)}else{blip(330,.2,.06);blip(262,.3,.06,'triangle',.18);buzz([30,40,30])}
+  if(over){
+    vsEl('vsre').onclick=()=>{box.hidden=true;vs.phase='lobby';DB.set('rooms/'+vs.code+'/players/'+vs.uid+'/ready',m.n+1);showLobby(lastRoom)};
+  }else if(!dropped){
+    DB.set('rooms/'+vs.code+'/players/'+vs.uid+'/ready',m.n+1); // next round is automatic
+  }
   vsEl('vsleave3').onclick=leave;
   renderBar(r);
+}
+// opponent vanished mid-round: the player still here wins the match (shown locally; the room may be gone)
+function dropWin(r){
+  const m=r.match,o=opp(r);
+  const hp={...(r.game&&r.game.hp||{})};if(o&&o.uid)hp[o.uid]=0;
+  showResults(r,{acc:{},loser:o&&o.uid,dmg:0,hp,over:vs.uid,why:'drop',mult:m.mult,round:m.round},true);
 }
 
 async function leave(){
@@ -1168,6 +1378,7 @@ async function leave(){
     if(host)await DB.remove('rooms/'+code);else{await DB.remove('rooms/'+code+'/players/'+uid);await DB.remove('rooms/'+code+'/guest')}}catch(e){}
 }
 function exitVersus(){
+  if(vs&&vs.offConn)vs.offConn();
   if(unsub)unsub();unsub=null;clearInterval(vsTimer);
   vs=null;lastRoom=null;vsHide=false;won=false;
   document.body.classList.remove('vs','vshide');vsEl('vsbar').hidden=true;vsEl('vsban').hidden=true;vsEl('vsres').hidden=true;
