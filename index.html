@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Flip Shapes</title>
-<meta name="description" content="Flip Shapes: a black-and-white puzzle game. Drag and rotate shapes; where they overlap, the colours flip. 130 levels, timed packs, and ranked head-to-head versus.">
+<meta name="description" content="Flip Shapes: a black-and-white puzzle game. Drag and rotate shapes; where they overlap, the colors flip. 230 levels, timed packs, and ranked head-to-head versus.">
 <meta name="theme-color" content="#141414">
 <meta property="og:title" content="Flip Shapes">
-<meta property="og:description" content="Drag and rotate shapes; where they overlap, black and white flip. 130 puzzle levels and head-to-head matches.">
+<meta property="og:description" content="Drag and rotate shapes; where they overlap, black and white flip. 230 puzzle levels and head-to-head matches.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://kenedystatner.github.io/flip-shapes/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -26,7 +26,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#f2efe8,#141414);--ink:light-dark(#141414,#f2efe8);--mute:light-dark(#6b665e,#a29d94);--card:light-dark(#ffffff,#1f1f1f);--line:light-dark(#d8d3c8,#333);--red:#e5322d}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:1040px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,14px) 48px}
 header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin-bottom:18px}
 h1{font-weight:900;font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;letter-spacing:-.02em}
@@ -46,6 +46,7 @@ h1 span{display:inline-block;background:var(--ink);color:var(--bg);padding:0 .18
 .meter i{display:block;height:100%;width:0;background:var(--ink);transition:width .15s}
 .stat{display:flex;justify-content:space-between;font-weight:700;font-variant-numeric:tabular-nums}
 .btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+input,textarea{-webkit-user-select:text;user-select:text}
 button{font:inherit;font-weight:700;min-height:44px;border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:10px;cursor:pointer;padding:0 8px}
 button:hover{background:var(--bg)}
 button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
@@ -57,7 +58,8 @@ button:disabled{opacity:.35;cursor:default}
 .levels button.cur{outline:3px solid var(--red);outline-offset:2px}
 .packsec{margin-top:28px}
 .packsec h2{font-weight:900;font-size:24px;margin:0 0 4px;color:var(--ink)}
-.packsec>.help{margin:0 0 14px}
+.packsec>.help{margin:0 0 6px}
+.prog{margin:0 0 14px;font-weight:700;font-variant-numeric:tabular-nums}
 .packs{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));align-items:start}
 body.vs .packsec{display:none}
 .pack{position:relative;overflow:hidden;isolation:isolate;background:var(--card);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:12px 10px}
@@ -178,6 +180,33 @@ body.vshide #target{visibility:hidden}
 .board li.you{border-color:var(--ink)}
 .board .pos{font-weight:900}.board .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .board .tr{font-size:12px;color:var(--mute)}.board b{text-align:right}.board small{text-align:right;color:var(--mute)}
+.hp{position:relative}
+.hp.hit{animation:hpshake .5s}
+.hp.hit i{animation:hpflash .7s}
+.hp .dmg{position:absolute;right:0;top:-6px;font-style:normal;font-weight:900;font-size:26px;color:var(--red);animation:dmgfloat 1.5s ease-out forwards;pointer-events:none}
+@keyframes hpshake{10%{transform:translateX(-8px)}25%{transform:translateX(8px)}40%{transform:translateX(-6px)}55%{transform:translateX(6px)}70%{transform:translateX(-3px)}85%{transform:translateX(3px)}}
+@keyframes hpflash{0%,60%{background:var(--red);box-shadow:0 0 0 4px var(--red)}}
+@keyframes dmgfloat{0%{transform:translateY(8px) scale(.6);opacity:0}15%{transform:translateY(-6px) scale(1.25);opacity:1}100%{transform:translateY(-42px) scale(1);opacity:0}}
+.rbox.shake{animation:hpshake .5s}
+.mult{display:flex;align-items:center;gap:10px;border:2px solid var(--ink);border-radius:10px;padding:6px 10px}
+.mult b{font-size:30px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.mult span{font-size:13px;font-weight:700;color:var(--mute)}
+.mult.hot{border-color:var(--red);background:var(--red);animation:throb 1.2s infinite}
+.mult.hot b,.mult.hot span{color:#fff}
+.mxb{display:inline-block;font-size:.6em;vertical-align:middle;border:2px solid var(--ink);border-radius:99px;padding:2px 10px;margin-left:6px}
+.mxb.hot{background:var(--red);border-color:var(--red);color:#fff}
+.math{margin:0;font-size:18px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+.math b{font-size:1.3em;font-weight:900}.math .mx{color:var(--red)}
+.vsban.big{display:grid;align-content:center;justify-items:center;gap:6px}
+.vsban.big .rd{font-size:clamp(20px,5vw,34px);font-weight:900}
+.vsban.big .mx{font-size:clamp(18px,4.5vw,30px);font-weight:900;border:3px solid var(--ink);border-radius:99px;padding:2px 18px}
+.vsban.big .mx.hot{background:var(--red);border-color:var(--red);color:#fff;animation:throb .8s infinite}
+.vsban.big .n{font-size:clamp(64px,18vw,140px);line-height:1}
+#rend{display:grid;gap:10px}
+#vsrem:empty{display:none}
+#vsrem.want{color:var(--red);font-size:18px}
+.big.pulse{animation:throb .8s infinite;box-shadow:0 0 0 4px var(--red)}
+@media(prefers-reduced-motion:reduce){.hp.hit,.rbox.shake,.mult.hot,.vsban.big .mx.hot,.big.pulse{animation:none}}
 .hp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;font-size:14px;align-items:baseline}
 .hp b{font-variant-numeric:tabular-nums;font-size:16px}
 .hp i{grid-column:1/-1;height:10px;border:2px solid var(--ink);border-radius:99px;overflow:hidden}
@@ -240,7 +269,8 @@ body.vshide #target{visibility:hidden}
 </div>
 <section class="packsec" aria-labelledby="packh">
   <h2 id="packh">Level packs</h2>
-  <p class="help">Play races the clock through a whole pack. Open a pack to practise any single level.</p>
+  <p class="help">Play races the clock through a whole pack. Open a pack to practice any single level.</p>
+  <p class="prog" id="prog"></p>
   <div class="packs" id="levels"></div>
 </section>
 <footer style="margin-top:28px;font-size:14px;color:var(--mute)">Made by Kenedy Statner · <a href="https://kenedystatner.com" style="color:inherit">kenedystatner.com</a></footer>
@@ -258,6 +288,8 @@ const st=(s,x,y,r=0)=>({t:'star',w:s,h:s,x,y,r});
 const tr=(s,x,y,r=0)=>({t:'tri',w:s,h:s,x,y,r});
 const sh=t=>(s,x,y,r=0)=>({t,w:s,h:s,x,y,r});
 const pl=sh('plus'),hx=sh('hex'),ar=sh('arrow'),se=sh('semi'),ht=sh('heart');
+const el=(w,h,x,y,r=0)=>({t:'ellipse',w,h,x,y,r}),tz=(w,h,x,y,r=0)=>({t:'trap',w,h,x,y,r}),rt=(w,h,x,y,r=0)=>({t:'rtri',w,h,x,y,r}),ah=(w,h,x,y,r=0)=>({t:'arch',w,h,x,y,r});
+const pg=sh('pent'),og=sh('oct'),kt=sh('kite'),sp=sh('spark'),ll=sh('ell'),cl=sh('cloud');
 const mo=sh('moon'),lf=sh('leaf'),dr=sh('drop'),qu=sh('quarter'),gh=sh('ghost'),bt=sh('bat'),bo=sh('bolt'),cv=sh('chevron');
 // scattered starting layout for a target: same pieces, spread around the board at clear angles (seeded, so it's the same every time)
 function scatter(target,seed){
@@ -294,7 +326,7 @@ const LEVELS=[
   target:[ht(280,200,200),pl(90,200,190)],start:[ht(280,180,220,30),pl(90,330,330,15)]},
  {name:'Sunset',tip:'New piece: the half circle. Two bars cut stripes through it.',
   target:[se(260,200,230),rc(300,24,200,240),rc(300,24,200,270)],start:[se(260,140,110,15),rc(300,24,200,340,30),rc(300,24,250,60)]},
- {name:'Badge',tip:'Hexagon, plus, circle. Three layers, all centred.',
+ {name:'Badge',tip:'Hexagon, plus, circle. Three layers, all centered.',
   target:[hx(300,200,200),pl(210,200,200),ci(90,200,200)],start:[hx(300,230,190,15),pl(210,100,320,45),ci(90,330,70)]},
  {name:'Compass',tip:'New piece: the arrow. Two arrows tip to tail inside a circle.',
   target:[ci(300,200,200),ar(240,200,200,270),ar(240,200,200,90)],start:[ci(300,170,220),ar(240,200,70),ar(240,200,340,15)]},
@@ -306,7 +338,7 @@ const LEVELS=[
   target:[sq(200,200,200),rc(200,100,200,150),rc(100,200,150,200)],start:[sq(200,230,230,30),rc(200,100,160,80),rc(100,200,330,170,15)]},
  {name:'Starburst',tip:'Two stars, one flipped upside down.',
   target:[st(260,200,200),st(260,200,200,180)],start:[st(260,150,220),st(260,260,170)]},
- {name:'Nordic',tip:'A flag with an off-centre cross. Where the bars meet it flips back.',
+ {name:'Nordic',tip:'A flag with an off-center cross. Where the bars meet it flips back.',
   target:[rc(300,200,200,200),rc(300,40,200,200),rc(40,200,160,200)],start:[rc(300,200,220,230,15),rc(300,40,200,70),rc(40,200,60,200,30)]},
  {name:'Snowflake',tip:'Two hexagons, one turned, and a circle in the middle.',
   target:[hx(300,200,200),hx(300,200,200,30),ci(120,200,200)],start:[hx(300,180,220,15),hx(300,240,180),ci(120,80,320)]},
@@ -325,13 +357,13 @@ const LEVELS=[
   start:[rc(300,40,190,60,15),rc(300,80,200,340),rc(40,300,50,200,30),rc(80,300,340,220)]},
  {name:'Checker star',tip:'A star split into checkered quarters.',
   target:[st(280,200,200),rc(280,140,200,130),rc(140,280,130,200)],start:[st(280,230,220,36),rc(280,140,200,340,15),rc(140,280,60,200,30)]},
- {name:'Flower',tip:'Four overlapping circles and a centre. Five pieces, all round.',
+ {name:'Flower',tip:'Four overlapping circles and a center. Five pieces, all round.',
   target:[ci(160,200,140),ci(160,260,200),ci(160,200,260),ci(160,140,200),ci(100,200,200)],
   start:[ci(160,80,80),ci(160,320,80),ci(160,320,320),ci(160,80,320),ci(100,200,200)]},
  {name:'Gear',tip:'Two hexagons make twelve teeth. Two circles make the hub and the hole.',
   target:[hx(260,200,200),hx(260,200,200,30),ci(200,200,200),ci(120,200,200)],
   start:[hx(260,130,140),hx(260,270,260,15),ci(200,310,90),ci(120,90,320)]},
- {name:'Kaleidoscope',tip:'Two triangles, a diamond and a circle, all centred.',
+ {name:'Kaleidoscope',tip:'Two triangles, a diamond and a circle, all centered.',
   target:[tr(300,200,200),tr(300,200,200,180),sq(170,200,200,45),ci(100,200,200)],
   start:[tr(300,130,250,15),tr(300,270,150),sq(170,90,90),ci(100,330,330)]},
  {name:'Grandmaster',tip:'Five layers. Take it one shape at a time.',
@@ -353,7 +385,7 @@ const LEVELS=[
   target:[sq(320,200,200),ci(260,200,200),ci(90,200,160),tr(110,200,250)],start:scatter([sq(320,200,200),ci(260,200,200),ci(90,200,160),tr(110,200,250)],52)},
  {name:'Sailboat',tip:'A sail, a hull, the sea and the sun.',
   target:[tr(200,190,150),se(220,200,260,180),rc(340,30,200,320),ci(60,320,80)],start:scatter([tr(200,190,150),se(220,200,260,180),rc(340,30,200,320),ci(60,320,80)],59)},
- {name:'Chain',tip:'Two rings, linked. Where they cross, the colours swap.',
+ {name:'Chain',tip:'Two rings, linked. Where they cross, the colors swap.',
   target:[ci(170,140,200),ci(110,140,200),ci(170,260,200),ci(110,260,200)],start:scatter([ci(170,140,200),ci(110,140,200),ci(170,260,200),ci(110,260,200)],66)},
  {name:'Ladder',tip:'Two rails and three rungs. The rungs poke through the rails.',
   target:[rc(40,300,140,200),rc(40,300,260,200),rc(160,30,200,110),rc(160,30,200,200),rc(160,30,200,290)],start:scatter([rc(40,300,140,200),rc(40,300,260,200),rc(160,30,200,110),rc(160,30,200,200),rc(160,30,200,290)],73)},
@@ -365,7 +397,7 @@ const LEVELS=[
   target:[rc(260,16,200,160),rc(260,16,200,240),rc(16,260,160,200),rc(16,260,240,200),ci(50,120,120),pl(70,200,200,45)],start:scatter([rc(260,16,200,160),rc(260,16,200,240),rc(16,260,160,200),rc(16,260,240,200),ci(50,120,120),pl(70,200,200,45)],94)},
  {name:'Windmill',tip:'Four blades at 0°, 45°, 90° and 135°, and a hub.',
   target:[rc(260,40,200,200),rc(260,40,200,200,45),rc(260,40,200,200,90),rc(260,40,200,200,135),ci(90,200,200)],start:scatter([rc(260,40,200,200),rc(260,40,200,200,45),rc(260,40,200,200,90),rc(260,40,200,200,135),ci(90,200,200)],101)},
- {name:'Mandala',tip:'Two hexagons, two triangles, two circles. All centred.',
+ {name:'Mandala',tip:'Two hexagons, two triangles, two circles. All centered.',
   target:[hx(300,200,200),hx(300,200,200,30),tr(220,200,200),tr(220,200,200,180),ci(110,200,200),ci(50,200,200)],start:scatter([hx(300,200,200),hx(300,200,200,30),tr(220,200,200),tr(220,200,200,180),ci(110,200,200),ci(50,200,200)],108)},
  {name:'Olympic',tip:'Three linked rings in a row. Six circles.',
   target:[ci(140,110,200),ci(100,110,200),ci(140,200,200),ci(100,200,200),ci(140,290,200),ci(100,290,200)],start:scatter([ci(140,110,200),ci(100,110,200),ci(140,200,200),ci(100,200,200),ci(140,290,200),ci(100,290,200)],115)},
@@ -377,7 +409,7 @@ const LEVELS=[
   target:[ci(300,200,200),ci(80,150,160),ci(80,250,160),ci(30,150,160),ci(30,250,160),se(140,200,260,180)],start:scatter([ci(300,200,200),ci(80,150,160),ci(80,250,160),ci(30,150,160),ci(30,250,160),se(140,200,260,180)],136)},
  {name:'Snowman',tip:'Two snowballs, two eyes and a top hat.',
   target:[ci(200,200,280),ci(140,200,150),ci(20,180,140),ci(20,220,140),rc(140,20,200,90),sq(80,200,50)],start:scatter([ci(200,200,280),ci(140,200,150),ci(20,180,140),ci(20,220,140),rc(140,20,200,90),sq(80,200,50)],143)},
- {name:'Rose window',tip:'Six centred layers. Work from the biggest down.',
+ {name:'Rose window',tip:'Six centered layers. Work from the biggest down.',
   target:[ci(300,200,200),sq(220,200,200,45),sq(220,200,200),pl(300,200,200),ci(110,200,200),st(90,200,200)],start:scatter([ci(300,200,200),sq(220,200,200,45),sq(220,200,200),pl(300,200,200),ci(110,200,200),st(90,200,200)],150)},
  {name:'Clockwork',tip:'Two gears side by side, each with its own hole.',
   target:[hx(160,130,170),hx(160,130,170,30),ci(60,130,170),hx(160,270,230),hx(160,270,230,30),ci(60,270,230)],start:scatter([hx(160,130,170),hx(160,130,170,30),ci(60,130,170),hx(160,270,230),hx(160,270,230,30),ci(60,270,230)],157)},
@@ -421,9 +453,9 @@ const LEVELS=[
   target:[rc(320,220,200,200),ci(140,200,200),ci(90,200,200)],start:scatter([rc(320,220,200,200),ci(140,200,200),ci(90,200,200)],408)},
  {name:'Saltire',tip:'A flag with a diagonal cross.',
   target:[rc(320,200,200,200),rc(340,30,200,200,30),rc(340,30,200,200,150)],start:scatter([rc(320,200,200,200),rc(340,30,200,200,30),rc(340,30,200,200,150)],421)},
- {name:'Union',tip:'A cross over a saltire. Watch the centre.',
+ {name:'Union',tip:'A cross over a saltire. Watch the center.',
   target:[rc(320,200,200,200),rc(320,30,200,200),rc(30,200,200,200),rc(340,20,200,200,30),rc(340,20,200,200,150)],start:scatter([rc(320,200,200,200),rc(320,30,200,200),rc(30,200,200,200),rc(340,20,200,200,30),rc(340,20,200,200,150)],434)},
- {name:'Finish line',tip:'A chequered flag: one flag, two rows, three columns.',
+ {name:'Finish line',tip:'A checkered flag: one flag, two rows, three columns.',
   target:[rc(240,160,200,200),rc(240,40,200,180),rc(240,40,200,260),rc(40,160,140,200),rc(40,160,220,200),rc(40,160,300,200)],start:scatter([rc(240,160,200,200),rc(240,40,200,180),rc(240,40,200,260),rc(40,160,140,200),rc(40,160,220,200),rc(40,160,300,200)],447)},
  {name:'Candy',tip:'Three diagonal stripes across a square.',
   target:[sq(240,200,200),rc(290,30,200,200,45),rc(130,30,260,140,45),rc(130,30,140,260,45)],start:scatter([sq(240,200,200),rc(290,30,200,200,45),rc(130,30,260,140,45),rc(130,30,140,260,45)],460)},
@@ -437,11 +469,11 @@ const LEVELS=[
   target:[rc(240,100,200,250),tr(120,120,170),tr(120,200,170),tr(120,280,170),ci(40,200,250)],start:scatter([rc(240,100,200,250),tr(120,120,170),tr(120,200,170),tr(120,280,170),ci(40,200,250)],512)},
  {name:'Hourglass',tip:'Two triangles tip to tip inside a frame.',
   target:[tr(200,200,140,180),tr(200,200,260),rc(220,20,200,80),rc(220,20,200,320),rc(20,260,100,200),rc(20,260,300,200)],start:scatter([tr(200,200,140,180),tr(200,200,260),rc(220,20,200,80),rc(220,20,200,320),rc(20,260,100,200),rc(20,260,300,200)],525)},
- {name:'Snowflake II',tip:'Six spokes, 30° apart, and a centre.',
+ {name:'Snowflake II',tip:'Six spokes, 30° apart, and a center.',
   target:[rc(300,30,200,200),rc(300,30,200,200,30),rc(300,30,200,200,60),rc(300,30,200,200,90),rc(300,30,200,200,120),rc(300,30,200,200,150),ci(80,200,200)],start:scatter([rc(300,30,200,200),rc(300,30,200,200,30),rc(300,30,200,200,60),rc(300,30,200,200,90),rc(300,30,200,200,120),rc(300,30,200,200,150),ci(80,200,200)],538)},
  {name:'Labyrinth',tip:'Six nested squares and one channel cut through.',
   target:[sq(300,200,200),sq(260,200,200),sq(220,200,200),sq(180,200,200),sq(140,200,200),sq(100,200,200),rc(30,150,200,290)],start:scatter([sq(300,200,200),sq(260,200,200),sq(220,200,200),sq(180,200,200),sq(140,200,200),sq(100,200,200),rc(30,150,200,290)],551)},
- {name:'Medallion',tip:'Seven centred layers: hexes, a circle, squares, a circle, a star.',
+ {name:'Medallion',tip:'Seven centered layers: hexes, a circle, squares, a circle, a star.',
   target:[hx(300,200,200),hx(300,200,200,30),ci(240,200,200),sq(170,200,200),sq(170,200,200,45),ci(100,200,200),st(60,200,200)],start:scatter([hx(300,200,200),hx(300,200,200,30),ci(240,200,200),sq(170,200,200),sq(170,200,200,45),ci(100,200,200),st(60,200,200)],564)},
  {name:'Grand chessboard',tip:'A 6×6 board. One square, three rows, three columns.',
   target:[sq(240,200,200),rc(240,40,200,140),rc(240,40,200,220),rc(240,40,200,300),rc(40,240,140,200),rc(40,240,220,200),rc(40,240,300,200)],start:scatter([sq(240,200,200),rc(240,40,200,140),rc(240,40,200,220),rc(240,40,200,300),rc(40,240,140,200),rc(40,240,220,200),rc(40,240,300,200)],577)},
@@ -533,6 +565,206 @@ const LEVELS=[
   target:[sq(200,200,260),tr(240,200,110),rc(40,60,200,330),sq(40,150,230),sq(40,250,230),mo(60,320,60),bt(80,80,80)],start:scatter([sq(200,200,260),tr(240,200,110),rc(40,60,200,330),sq(40,150,230),sq(40,250,230),mo(60,320,60),bt(80,80,80)],1432)},
  {name:'Skull',tip:'A skull, a jaw, two eye sockets, a nose and teeth.',
   target:[ci(220,200,180),rc(120,80,200,290),ci(60,160,180),ci(60,240,180),tr(40,200,230,180),rc(8,40,180,300),rc(8,40,220,300)],start:scatter([ci(220,200,180),rc(120,80,200,290),ci(60,160,180),ci(60,240,180),tr(40,200,230,180),rc(8,40,180,300),rc(8,40,220,300)],1451)},
+ {name:'Crossed ovals',tip:'Two ovals, one turned. The middle cancels out.',
+  target:[el(300,140,200,200),el(140,300,200,200)],start:scatter([el(300,140,200,200),el(140,300,200,200)],1500)},
+ {name:'Atom',tip:'Three orbits 60° apart and a nucleus.',
+  target:[el(320,110,200,200),el(320,110,200,200,60),el(320,110,200,200,120),ci(70,200,200)],start:scatter([el(320,110,200,200),el(320,110,200,200,60),el(320,110,200,200,120),ci(70,200,200)],1523)},
+ {name:'Stop sign',tip:'An octagon, a smaller one inside, and a bar.',
+  target:[og(320,200,200),og(250,200,200),rc(170,50,200,200)],start:scatter([og(320,200,200),og(250,200,200),rc(170,50,200,200)],1546)},
+ {name:'Four panes',tip:'Four squares that share their edges, and a circle over the middle.',
+  target:[sq(160,150,150),sq(160,250,150),sq(160,150,250),sq(160,250,250),ci(120,200,200)],start:scatter([sq(160,150,150),sq(160,250,150),sq(160,150,250),sq(160,250,250),ci(120,200,200)],1569)},
+ {name:'Kites',tip:'Two kites, one upside down, and a dot.',
+  target:[kt(280,200,200),kt(280,200,200,180),ci(80,200,200)],start:scatter([kt(280,200,200),kt(280,200,200,180),ci(80,200,200)],1592)},
+ {name:'Pentacle',tip:'A star inside a pentagon. Only the gaps between the points stay black.',
+  target:[pg(320,200,200),st(320,200,200),ci(100,200,200)],start:scatter([pg(320,200,200),st(320,200,200),ci(100,200,200)],1615)},
+ {name:'Sparkle',tip:'Two four-point sparks, one turned 45°, and a circle.',
+  target:[sp(340,200,200),sp(340,200,200,45),ci(130,200,200)],start:scatter([sp(340,200,200),sp(340,200,200,45),ci(130,200,200)],1638)},
+ {name:'Aqueduct',tip:'Cut three arches out of a wall, then add the deck.',
+  target:[rc(340,200,200,220),ah(80,140,100,250),ah(80,140,200,250),ah(80,140,300,250),rc(360,20,200,110)],start:scatter([rc(340,200,200,220),ah(80,140,100,250),ah(80,140,200,250),ah(80,140,300,250),rc(360,20,200,110)],1661)},
+ {name:'Trapeze',tip:'A trapezoid and its upside-down twin. The shared middle cancels out.',
+  target:[tz(300,200,200,200),tz(300,200,200,200,180),ci(100,200,200)],start:scatter([tz(300,200,200,200),tz(300,200,200,200,180),ci(100,200,200)],1684)},
+ {name:'Corner to corner',tip:'Two L shapes make a checkerboard. Then a diamond flips the middle.',
+  target:[ll(260,200,200),ll(260,200,200,180),sq(130,200,200,45)],start:scatter([ll(260,200,200),ll(260,200,200,180),sq(130,200,200,45)],1707)},
+ {name:'Lollipop',tip:'Three rings of candy and a stick that starts at the center.',
+  target:[ci(220,200,140),ci(150,200,140),ci(80,200,140),rc(24,240,200,260)],start:scatter([ci(220,200,140),ci(150,200,140),ci(80,200,140),rc(24,240,200,260)],1730)},
+ {name:'Pizza',tip:'A slice, a crust and three pepperoni.',
+  target:[tr(320,200,220,180),rc(300,36,200,130),ci(60,160,200),ci(60,240,200),ci(60,200,280)],start:scatter([tr(320,200,220,180),rc(300,36,200,130),ci(60,160,200),ci(60,240,200),ci(60,200,280)],1753)},
+ {name:'Watermelon',tip:'Rind, a white band, the flesh, and three seeds.',
+  target:[se(320,200,200,180),se(280,200,190,180),se(240,200,180,180),dr(60,150,170),dr(60,250,170),dr(60,200,200)],start:scatter([se(320,200,200,180),se(280,200,190,180),se(240,200,180,180),dr(60,150,170),dr(60,250,170),dr(60,200,200)],1776)},
+ {name:'Cheese',tip:'A wedge with four holes.',
+  target:[rt(300,200,200,220),ci(50,100,210),ci(50,110,280),ci(50,200,280),ci(50,250,290)],start:scatter([rt(300,200,200,220),ci(50,100,210),ci(50,110,280),ci(50,200,280),ci(50,250,290)],1799)},
+ {name:'Popsicle',tip:'Three arches, each inside the last, and a stick.',
+  target:[ah(170,240,200,160),ah(110,180,200,170),ah(50,120,200,180),rc(40,100,200,330)],start:scatter([ah(170,240,200,160),ah(110,180,200,170),ah(50,120,200,180),rc(40,100,200,330)],1822)},
+ {name:'Pear',tip:'A pear with a shine, a stem and a leaf.',
+  target:[dr(320,200,220),el(40,90,150,270,345),rc(16,60,200,50),lf(110,250,70,60)],start:scatter([dr(320,200,220),el(40,90,150,270,345),rc(16,60,200,50),lf(110,250,70,60)],1845)},
+ {name:'Cherries',tip:'Two cherries, two stems that cross, and a leaf.',
+  target:[ci(120,130,290),ci(120,270,280),rc(14,170,170,150,30),rc(14,170,240,150,345),lf(110,260,80,75)],start:scatter([ci(120,130,290),ci(120,270,280),rc(14,170,170,150,30),rc(14,170,240,150,345),lf(110,260,80,75)],1868)},
+ {name:'Cupcake',tip:'A striped cup, frosting and a cherry on top.',
+  target:[tz(200,120,200,300,180),cl(260,200,190),ci(60,200,90),rc(20,120,170,300),rc(20,120,230,300)],start:scatter([tz(200,120,200,300,180),cl(260,200,190),ci(60,200,90),rc(20,120,170,300),rc(20,120,230,300)],1891)},
+ {name:'Coffee',tip:'A mug with a handle, the coffee, steam and a saucer.',
+  target:[rc(200,200,180,250),mo(140,300,250,180),el(160,36,180,180),lf(100,140,80),lf(100,220,80),el(300,30,180,360)],start:scatter([rc(200,200,180,250),mo(140,300,250,180),el(160,36,180,180),lf(100,140,80),lf(100,220,80),el(300,30,180,360)],1914)},
+ {name:'Fried egg',tip:'A pan, its rim, an egg white and a yolk.',
+  target:[ci(250,150,200),ci(210,150,200),cl(170,150,210),ci(60,150,200),rc(110,30,330,200)],start:scatter([ci(250,150,200),ci(210,150,200),cl(170,150,210),ci(60,150,200),rc(110,30,330,200)],1937)},
+ {name:'Caterpillar',tip:'Five circles in a wiggle. Every overlap turns white.',
+  target:[ci(110,60,260),ci(110,130,230),ci(110,200,260),ci(110,270,230),ci(130,320,170)],start:scatter([ci(110,60,260),ci(110,130,230),ci(110,200,260),ci(110,270,230),ci(130,320,170)],1960)},
+ {name:'Oak',tip:'Three overlapping circles for leaves, and a trunk.',
+  target:[rc(50,160,200,300),ci(180,150,170),ci(180,250,170),ci(180,200,110)],start:scatter([rc(50,160,200,300),ci(180,150,170),ci(180,250,170),ci(180,200,110)],1983)},
+ {name:'Mushroom',tip:'A cap with three spots on a stem.',
+  target:[se(300,200,160),rc(90,140,200,300),ci(70,140,170),ci(70,250,160),ci(50,200,120)],start:scatter([se(300,200,160),rc(90,140,200,300),ci(70,140,170),ci(70,250,160),ci(50,200,120)],2006)},
+ {name:'Tulip',tip:'Three petals that overlap, a stem and two leaves.',
+  target:[lf(200,200,130),lf(200,160,140,330),lf(200,240,140,30),rc(16,180,200,300),lf(140,150,320,315),lf(140,250,320,45)],start:scatter([lf(200,200,130),lf(200,160,140,330),lf(200,240,140,30),rc(16,180,200,300),lf(140,150,320,315),lf(140,250,320,45)],2029)},
+ {name:'Daisy',tip:'Four long petals through one point, 45° apart, and a center.',
+  target:[el(70,320,200,200),el(70,320,200,200,45),el(70,320,200,200,90),el(70,320,200,200,135),ci(110,200,200)],start:scatter([el(70,320,200,200),el(70,320,200,200,45),el(70,320,200,200,90),el(70,320,200,200,135),ci(110,200,200)],2052)},
+ {name:'Cactus',tip:'A trunk, two arms that hook upward, a flower and the ground.',
+  target:[ah(100,280,200,230),ll(100,110,230),ll(100,290,200,270),ci(60,200,80),rc(300,20,200,380)],start:scatter([ah(100,280,200,230),ll(100,110,230),ll(100,290,200,270),ci(60,200,80),rc(300,20,200,380)],2075)},
+ {name:'Ladybug',tip:'A shell, a head, a line down the back and four spots.',
+  target:[ci(260,200,230),ci(120,200,90),rc(14,260,200,230),ci(60,140,190),ci(60,260,190),ci(60,150,280),ci(60,250,280)],start:scatter([ci(260,200,230),ci(120,200,90),rc(14,260,200,230),ci(60,140,190),ci(60,260,190),ci(60,150,280),ci(60,250,280)],2098)},
+ {name:'Bee',tip:'A striped body, two wings, a stinger and an eye.',
+  target:[el(240,160,200,220),rc(36,140,170,220),rc(36,140,240,220),lf(160,170,110,330),lf(160,240,110,30),tr(60,340,220,90),ci(44,110,210)],start:scatter([el(240,160,200,220),rc(36,140,170,220),rc(36,140,240,220),lf(160,170,110,330),lf(160,240,110,30),tr(60,340,220,90),ci(44,110,210)],2121)},
+ {name:'Sunflower',tip:'Two sparks for petals, two circles for the seeds, a stem and a leaf.',
+  target:[sp(300,200,160),sp(300,200,160,45),ci(170,200,160),ci(120,200,160),rc(20,140,200,310),lf(110,250,330,60)],start:scatter([sp(300,200,160),sp(300,200,160,45),ci(170,200,160),ci(120,200,160),rc(20,140,200,310),lf(110,250,330,60)],2144)},
+ {name:'Dragonfly',tip:'A long body, a head and four wings that cross it.',
+  target:[el(30,300,200,220),ci(60,200,60),el(170,50,110,150,15),el(170,50,290,150,345),el(150,44,120,210,345),el(150,44,280,210,15)],start:scatter([el(30,300,200,220),ci(60,200,60),el(170,50,110,150,15),el(170,50,290,150,345),el(150,44,120,210,345),el(150,44,280,210,15)],2167)},
+ {name:'Starfish',tip:'Three stars, each inside the last.',
+  target:[st(320,200,210),st(200,200,210),st(90,200,210)],start:scatter([st(320,200,210),st(200,200,210),st(90,200,210)],2190)},
+ {name:'Life ring',tip:'A ring and two crossing bands.',
+  target:[ci(300,200,200),ci(160,200,200),rc(290,50,200,200,45),rc(290,50,200,200,135)],start:scatter([ci(300,200,200),ci(160,200,200),rc(290,50,200,200,45),rc(290,50,200,200,135)],2213)},
+ {name:'Shark',tip:'Two fins cutting through the water. The part under water turns white.',
+  target:[rc(360,120,200,320),rt(140,180,190,190),rt(70,100,300,230),ci(80,330,80)],start:scatter([rc(360,120,200,320),rt(140,180,190,190),rt(70,100,300,230),ci(80,330,80)],2236)},
+ {name:'Jellyfish',tip:'A hollow bell and four tentacles.',
+  target:[se(240,200,150),se(160,200,170),rc(20,160,110,290),rc(20,160,170,290),rc(20,160,230,290),rc(20,160,290,290)],start:scatter([se(240,200,150),se(160,200,170),rc(20,160,110,290),rc(20,160,170,290),rc(20,160,230,290),rc(20,160,290,290)],2259)},
+ {name:'Anchor',tip:'A ring, a shaft, a crossbar and a curved hook.',
+  target:[ci(90,200,90),ci(50,200,90),rc(30,160,200,210),rc(140,24,200,170),mo(240,200,250,270)],start:scatter([ci(90,200,90),ci(50,200,90),rc(30,160,200,210),rc(140,24,200,170),mo(240,200,250,270)],2282)},
+ {name:'Sailing ship',tip:'A hull, a mast, two sails and the sea.',
+  target:[tz(260,70,200,310,180),rc(14,210,200,170),rt(120,180,270,170),rt(150,100,140,180,270),el(360,40,200,360)],start:scatter([tz(260,70,200,310,180),rc(14,210,200,170),rt(120,180,270,170),rt(150,100,140,180,270),el(360,40,200,360)],2305)},
+ {name:'Seashell',tip:'Five leaves fanned from one point, 30° apart.',
+  target:[lf(220,200,220),lf(220,260,230,30),lf(220,140,230,330),lf(220,300,270,60),lf(220,100,270,300),ci(60,200,330)],start:scatter([lf(220,200,220),lf(220,260,230,30),lf(220,140,230,330),lf(220,300,270,60),lf(220,100,270,300),ci(60,200,330)],2328)},
+ {name:'Submarine',tip:'A hull, a tower, three portholes and a propeller.',
+  target:[el(300,130,190,240),rc(70,50,190,150),ci(50,120,240),ci(50,190,240),ci(50,260,240),tr(80,360,240,270)],start:scatter([el(300,130,190,240),rc(70,50,190,150),ci(50,120,240),ci(50,190,240),ci(50,260,240),tr(80,360,240,270)],2351)},
+ {name:'Octopus',tip:'A head, two eyes and four legs that start inside it.',
+  target:[ci(200,200,150),rc(30,180,110,290),rc(30,180,170,290),rc(30,180,230,290),rc(30,180,290,290),ci(56,170,140),ci(56,230,140)],start:scatter([ci(200,200,150),rc(30,180,110,290),rc(30,180,170,290),rc(30,180,230,290),rc(30,180,290,290),ci(56,170,140),ci(56,230,140)],2374)},
+ {name:'Crab',tip:'A shell, two claws, two eyes and four legs. Nine pieces.',
+  target:[el(220,130,200,240),mo(120,90,130,315),mo(120,310,130,225),ci(44,170,160),ci(44,230,160),rc(80,18,80,230),rc(80,18,80,270),rc(80,18,320,230),rc(80,18,320,270)],start:scatter([el(220,130,200,240),mo(120,90,130,315),mo(120,310,130,225),ci(44,170,160),ci(44,230,160),rc(80,18,80,230),rc(80,18,80,270),rc(80,18,320,230),rc(80,18,320,270)],2397)},
+ {name:'Ringed planet',tip:'A planet, a tilted ring and a moon.',
+  target:[ci(190,200,200),el(360,80,200,200,330),ci(50,90,90)],start:scatter([ci(190,200,200),el(360,80,200,200,330),ci(50,90,90)],2420)},
+ {name:'Alien',tip:'A head that comes to a point and two slanted eyes.',
+  target:[dr(320,200,190,180),el(100,56,150,160,30),el(100,56,250,160,330)],start:scatter([dr(320,200,190,180),el(100,56,150,160,30),el(100,56,250,160,330)],2443)},
+ {name:'Comet',tip:'A comet, its tail and two sparks.',
+  target:[ci(120,270,270),kt(280,190,190,135),sp(80,90,310),sp(80,330,90)],start:scatter([ci(120,270,270),kt(280,190,190,135),sp(80,90,310),sp(80,330,90)],2466)},
+ {name:'Earthrise',tip:'The horizon, a crescent Earth and a spark.',
+  target:[se(360,200,310),ci(150,200,140),ci(150,250,120),sp(80,80,80)],start:scatter([se(360,200,310),ci(150,200,140),ci(150,250,120),sp(80,80,80)],2489)},
+ {name:'Shooting star',tip:'A star and three streaks behind it.',
+  target:[st(160,270,260),rc(220,24,170,160,45),rc(160,24,210,120,45),rc(160,24,130,200,45)],start:scatter([st(160,270,260),rc(220,24,170,160,45),rc(160,24,210,120,45),rc(160,24,130,200,45)],2512)},
+ {name:'Orbits',tip:'Two thin orbits around a sun, and a far-off spark.',
+  target:[ci(330,200,200),ci(310,200,200),ci(220,200,200),ci(200,200,200),ci(90,200,200),sp(70,330,70)],start:scatter([ci(330,200,200),ci(310,200,200),ci(220,200,200),ci(200,200,200),ci(90,200,200),sp(70,330,70)],2535)},
+ {name:'Capsule',tip:'A capsule with a window, a stripe and a heat shield.',
+  target:[ah(200,240,200,190),ci(90,200,170),rc(200,24,200,260),tz(280,60,200,340)],start:scatter([ah(200,240,200,190),ci(90,200,170),rc(200,24,200,260),tz(280,60,200,340)],2558)},
+ {name:'Satellite',tip:'A body, two solar panels, a lens and a mast.',
+  target:[og(120,200,200),rc(110,70,100,200),rc(110,70,300,200),ci(50,200,200),rc(20,60,200,120)],start:scatter([og(120,200,200),rc(110,70,100,200),rc(110,70,300,200),ci(50,200,200),rc(20,60,200,120)],2581)},
+ {name:'Astronaut',tip:'A helmet, a visor, two earpieces and shoulders.',
+  target:[ci(240,200,170),el(170,110,200,170),tz(280,120,200,340),rc(30,80,70,170),rc(30,80,330,170)],start:scatter([ci(240,200,170),el(170,110,200,170),tz(280,120,200,340),rc(30,80,70,170),rc(30,80,330,170)],2604)},
+ {name:'Big bang',tip:'Two sparks, two circles and a star, all centered.',
+  target:[sp(360,200,200),sp(360,200,200,45),ci(250,200,200),ci(170,200,200),st(130,200,200)],start:scatter([sp(360,200,200),sp(360,200,200,45),ci(250,200,200),ci(170,200,200),st(130,200,200)],2627)},
+ {name:'Dumbbell',tip:'A bar through four plates.',
+  target:[rc(340,30,200,200),rc(50,180,110,200),rc(40,120,70,200),rc(50,180,290,200),rc(40,120,330,200)],start:scatter([rc(340,30,200,200),rc(50,180,110,200),rc(40,120,70,200),rc(50,180,290,200),rc(40,120,330,200)],2650)},
+ {name:'Ping pong',tip:'A paddle with a thin white line near its edge, a handle and a ball.',
+  target:[ci(220,170,160),ci(190,170,160),ci(170,170,160),rc(50,140,290,280,315),ci(60,330,90)],start:scatter([ci(220,170,160),ci(190,170,160),ci(170,170,160),rc(50,140,290,280,315),ci(60,330,90)],2673)},
+ {name:'Football',tip:'A ball, a long lace and three short ones across it.',
+  target:[el(340,200,200,200),rc(160,24,200,200),rc(24,80,150,200),rc(24,80,200,200),rc(24,80,250,200)],start:scatter([el(340,200,200,200),rc(160,24,200,200),rc(24,80,150,200),rc(24,80,200,200),rc(24,80,250,200)],2696)},
+ {name:'Baseball',tip:'A ball with two stitched seams.',
+  target:[ci(300,200,200),el(80,220,120,200),el(50,190,120,200),el(80,220,280,200),el(50,190,280,200)],start:scatter([ci(300,200,200),el(80,220,120,200),el(50,190,120,200),el(80,220,280,200),el(50,190,280,200)],2719)},
+ {name:'Medal',tip:'Two ribbons that cross, a medal, its rim and a star.',
+  target:[rc(60,200,150,110,330),rc(60,200,250,110,30),ci(180,200,280),ci(130,200,280),st(100,200,280)],start:scatter([rc(60,200,150,110,330),rc(60,200,250,110,30),ci(180,200,280),ci(130,200,280),st(100,200,280)],2742)},
+ {name:'Archery',tip:'Three rings and an arrow in the bullseye.',
+  target:[ci(280,170,230),ci(200,170,230),ci(120,170,230),ar(240,260,140,135)],start:scatter([ci(280,170,230),ci(200,170,230),ci(120,170,230),ar(240,260,140,135)],2765)},
+ {name:'Soccer pitch',tip:'A pitch, a center circle, the halfway line and two boxes.',
+  target:[rc(360,240,200,200),ci(110,200,200),ci(84,200,200),rc(14,240,200,200),rc(60,140,50,200),rc(60,140,350,200)],start:scatter([rc(360,240,200,200),ci(110,200,200),ci(84,200,200),rc(14,240,200,200),rc(60,140,50,200),rc(60,140,350,200)],2788)},
+ {name:'Trophy',tip:'A cup with two handles, a stem, a base and a star.',
+  target:[se(240,200,150,180),mo(120,90,130),mo(120,310,130,180),rc(40,70,200,240),tz(200,60,200,300),st(90,200,140)],start:scatter([se(240,200,150,180),mo(120,90,130),mo(120,310,130,180),rc(40,70,200,240),tz(200,60,200,300),st(90,200,140)],2811)},
+ {name:'Hoop',tip:'A backboard, its square, a rim and a net.',
+  target:[rc(280,180,200,130),rc(240,140,200,130),rc(100,70,200,150),el(150,40,200,230),tz(130,90,200,290,180)],start:scatter([rc(280,180,200,130),rc(240,140,200,130),rc(100,70,200,150),el(150,40,200,230),tz(130,90,200,290,180)],2834)},
+ {name:'Goal',tip:'A goal frame, a net of five lines and a ball. Eight pieces.',
+  target:[rc(320,200,200,200),rc(280,180,200,210),rc(12,180,130,210),rc(12,180,200,210),rc(12,180,270,210),rc(280,12,200,180),rc(280,12,200,240),ci(80,200,340)],start:scatter([rc(320,200,200,200),rc(280,180,200,210),rc(12,180,130,210),rc(12,180,200,210),rc(12,180,270,210),rc(280,12,200,180),rc(280,12,200,240),ci(80,200,340)],2857)},
+ {name:'Skyscrapers',tip:'Three towers that overlap, and the moon.',
+  target:[rc(100,260,130,240),rc(120,320,200,210),rc(100,220,270,260),ci(70,330,80)],start:scatter([rc(100,260,130,240),rc(120,320,200,210),rc(100,220,270,260),ci(70,330,80)],2880)},
+ {name:'Traffic light',tip:'A box, three lights, and one of them lit.',
+  target:[rc(140,340,200,200),ci(90,200,90),ci(90,200,200),ci(90,200,310),ci(50,200,200)],start:scatter([rc(140,340,200,200),ci(90,200,90),ci(90,200,200),ci(90,200,310),ci(50,200,200)],2903)},
+ {name:'Big top',tip:'A tent, its wall, two stripes and a door.',
+  target:[tr(320,200,200),rc(280,80,200,320),rc(40,80,100,320),rc(40,80,300,320),ah(70,80,200,320)],start:scatter([tr(320,200,200),rc(280,80,200,320),rc(40,80,100,320),rc(40,80,300,320),ah(70,80,200,320)],2926)},
+ {name:'Bridge',tip:'Two towers, a hanging cable, the road and the water.',
+  target:[rc(380,24,200,290),rc(30,240,110,240),rc(30,240,290,240),se(200,200,170,180),se(160,200,160,180),rc(380,30,200,370)],start:scatter([rc(380,24,200,290),rc(30,240,110,240),rc(30,240,290,240),se(200,200,170,180),se(160,200,160,180),rc(380,30,200,370)],2949)},
+ {name:'Bus',tip:'A bus with three windows, a door and two wheels.',
+  target:[rc(320,160,200,200),rc(60,60,100,170),rc(60,60,180,170),rc(60,60,260,170),rc(40,100,330,210),ci(70,110,290),ci(70,290,290)],start:scatter([rc(320,160,200,200),rc(60,60,100,170),rc(60,60,180,170),rc(60,60,260,170),rc(40,100,330,210),ci(70,110,290),ci(70,290,290)],2972)},
+ {name:'Clock tower',tip:'A tower, a roof, a clock face with hands, and a door.',
+  target:[rc(140,240,200,260),tr(180,200,100),ci(110,200,210),ci(80,200,210),pl(60,200,210),ah(50,80,200,340)],start:scatter([rc(140,240,200,260),tr(180,200,100),ci(110,200,210),ci(80,200,210),pl(60,200,210),ah(50,80,200,340)],2995)},
+ {name:'Factory',tip:'A sawtooth roof, a chimney, smoke and a door.',
+  target:[rc(300,120,200,300),rt(100,80,100,200),rt(100,80,200,200),rt(100,80,300,200),rc(40,180,330,140),cl(110,230,70),rc(60,80,200,320)],start:scatter([rc(300,120,200,300),rt(100,80,100,200),rt(100,80,200,200),rt(100,80,300,200),rc(40,180,330,140),cl(110,230,70),rc(60,80,200,320)],3018)},
+ {name:'Ferris wheel',tip:'A wheel, three spokes, a hub and a stand.',
+  target:[ci(300,200,170),ci(250,200,170),rc(280,14,200,170),rc(280,14,200,170,60),rc(280,14,200,170,120),ci(70,200,170),tr(240,200,300)],start:scatter([ci(300,200,170),ci(250,200,170),rc(280,14,200,170),rc(280,14,200,170,60),rc(280,14,200,170,120),ci(70,200,170),tr(240,200,300)],3041)},
+ {name:'Train',tip:'A boiler, a cab with a window, a funnel and three wheels.',
+  target:[rc(200,120,160,230),rc(110,180,300,200),tz(60,60,100,140,180),ci(80,110,300),ci(80,200,300),ci(80,300,300),sq(50,300,160)],start:scatter([rc(200,120,160,230),rc(110,180,300,200),tz(60,60,100,140,180),ci(80,110,300),ci(80,200,300),ci(80,300,300),sq(50,300,160)],3064)},
+ {name:'Pagoda',tip:'Three roofs, three floors and a spire.',
+  target:[tz(320,50,200,300),rc(200,60,200,350),tz(250,50,200,220),rc(140,40,200,260),tz(180,50,200,140),rc(90,40,200,180),kt(100,200,70)],start:scatter([tz(320,50,200,300),rc(200,60,200,350),tz(250,50,200,220),rc(140,40,200,260),tz(180,50,200,140),rc(90,40,200,180),kt(100,200,70)],3087)},
+ {name:'Vinyl',tip:'A record with one groove and a label.',
+  target:[ci(320,200,200),ci(260,200,200),ci(240,200,200),ci(120,200,200),ci(60,200,200)],start:scatter([ci(320,200,200),ci(260,200,200),ci(240,200,200),ci(120,200,200),ci(60,200,200)],3110)},
+ {name:'Equalizer',tip:'Seven bars over a circle. Whatever sticks out stays black.',
+  target:[ci(300,200,200),rc(30,100,80,200),rc(30,220,120,200),rc(30,340,160,200),rc(30,380,200,200),rc(30,340,240,200),rc(30,220,280,200),rc(30,100,320,200)],start:scatter([ci(300,200,200),rc(30,100,80,200),rc(30,220,120,200),rc(30,340,160,200),rc(30,380,200,200),rc(30,340,240,200),rc(30,220,280,200),rc(30,100,320,200)],3133)},
+ {name:'Drum',tip:'A drum, its two rims and crossed sticks.',
+  target:[rc(260,160,200,260),el(260,70,200,180),el(260,70,200,340),rc(14,200,200,90,45),rc(14,200,200,90,315)],start:scatter([rc(260,160,200,260),el(260,70,200,180),el(260,70,200,340),rc(14,200,200,90,45),rc(14,200,200,90,315)],3156)},
+ {name:'Notes',tip:'Two note heads, two stems and a beam.',
+  target:[el(100,70,110,320,345),el(100,70,270,290,345),rc(18,220,150,210),rc(18,220,310,180),rc(190,36,230,90,345)],start:scatter([el(100,70,110,320,345),el(100,70,270,290,345),rc(18,220,150,210),rc(18,220,310,180),rc(190,36,230,90,345)],3179)},
+ {name:'Microphone',tip:'A head with two bands, a handle, a collar and a base.',
+  target:[ci(160,200,110),rc(130,20,200,80),rc(150,20,200,120),tz(90,180,200,270,180),rc(120,26,200,190),el(160,30,200,370)],start:scatter([ci(160,200,110),rc(130,20,200,80),rc(150,20,200,120),tz(90,180,200,270,180),rc(120,26,200,190),el(160,30,200,370)],3202)},
+ {name:'Headphones',tip:'A band, two cups and two cushions.',
+  target:[se(320,200,150),se(240,200,170),rc(60,120,60,290),rc(60,120,340,290),rc(30,90,100,290),rc(30,90,300,290)],start:scatter([se(320,200,150),se(240,200,170),rc(60,120,60,290),rc(60,120,340,290),rc(30,90,100,290),rc(30,90,300,290)],3225)},
+ {name:'Piano',tip:'A keyboard with five black keys.',
+  target:[rc(340,200,200,200),rc(320,180,200,200),rc(36,120,90,170),rc(36,120,140,170),rc(36,120,230,170),rc(36,120,280,170),rc(36,120,330,170)],start:scatter([rc(340,200,200,200),rc(320,180,200,200),rc(36,120,90,170),rc(36,120,140,170),rc(36,120,230,170),rc(36,120,280,170),rc(36,120,330,170)],3248)},
+ {name:'Cassette',tip:'A tape with a window, two reels, a label stripe and a foot.',
+  target:[rc(340,220,200,200),rc(220,100,200,190),ci(70,140,190),ci(70,260,190),tz(200,60,200,280),rc(300,20,200,120)],start:scatter([rc(340,220,200,200),rc(220,100,200,190),ci(70,140,190),ci(70,260,190),tz(200,60,200,280),rc(300,20,200,120)],3271)},
+ {name:'Metronome',tip:'A case, a window, a swinging arm with a weight, and a base.',
+  target:[tz(240,300,200,210),tz(150,200,200,190),rc(14,220,200,190,15),rc(56,36,220,130,15),rc(280,30,200,370)],start:scatter([tz(240,300,200,210),tz(150,200,200,190),rc(14,220,200,190,15),rc(56,36,220,130,15),rc(280,30,200,370)],3294)},
+ {name:'Speaker',tip:'A cabinet, a woofer and a tweeter. Six pieces.',
+  target:[rc(230,340,200,200),ci(180,200,270),ci(140,200,270),ci(60,200,270),ci(100,200,100),ci(56,200,100)],start:scatter([rc(230,340,200,200),ci(180,200,270),ci(140,200,270),ci(60,200,270),ci(100,200,100),ci(56,200,100)],3317)},
+ {name:'Ornament',tip:'A bauble with a cap and three bands.',
+  target:[ci(260,200,220),rc(60,40,200,80),rc(250,40,200,220),rc(220,16,200,160),rc(220,16,200,280)],start:scatter([ci(260,200,220),rc(60,40,200,80),rc(250,40,200,220),rc(220,16,200,160),rc(220,16,200,280)],3340)},
+ {name:'Alps',tip:'Two mountains that overlap, a snow cap, the sun and a cloud.',
+  target:[tr(360,200,230),tr(240,110,260),tr(140,200,120),ci(80,330,80),cl(120,90,90)],start:scatter([tr(360,200,230),tr(240,110,260),tr(140,200,120),ci(80,330,80),cl(120,90,90)],3363)},
+ {name:'Igloo',tip:'Three domes, each inside the last, and a doorway.',
+  target:[se(320,200,220),se(280,200,230),se(240,200,240),ah(100,100,200,250),ah(60,80,200,260)],start:scatter([se(320,200,220),se(280,200,230),se(240,200,240),ah(100,100,200,250),ah(60,80,200,260)],3386)},
+ {name:'Bell',tip:'A bell, its lip, a clapper and a knob.',
+  target:[ah(180,200,200,180),tz(280,60,200,290),ci(60,200,330),ci(60,200,70)],start:scatter([ah(180,200,200,180),tz(280,60,200,290),ci(60,200,330),ci(60,200,70)],3409)},
+ {name:'Gift',tip:'A box, a lid, two ribbons that cross and a bow.',
+  target:[sq(240,200,240),rc(280,50,200,100),rc(50,280,200,220),rc(240,50,200,250),lf(100,150,50,285),lf(100,250,50,75)],start:scatter([sq(240,200,240),rc(280,50,200,100),rc(50,280,200,220),rc(240,50,200,250),lf(100,150,50,285),lf(100,250,50,75)],3432)},
+ {name:'Stocking',tip:'An L-shaped stocking, a cuff, a stripe and two patches.',
+  target:[ll(240,200,210),rc(150,50,140,80),rc(120,30,140,160),sq(60,290,300),sq(60,110,300)],start:scatter([ll(240,200,210),rc(150,50,140,80),rc(120,30,140,160),sq(60,290,300),sq(60,110,300)],3455)},
+ {name:'Candle',tip:'A glow, a flame inside it, a candle and a holder.',
+  target:[ci(180,200,110),dr(120,200,110),dr(50,200,130),rc(80,170,200,290),el(200,40,200,370)],start:scatter([ci(180,200,110),dr(120,200,110),dr(50,200,130),rc(80,170,200,290),el(200,40,200,370)],3478)},
+ {name:'Candy cane',tip:'A hook made from two half circles, a shaft and three stripes.',
+  target:[se(200,230,100),se(120,230,120),rc(40,220,150,260),rc(40,40,310,170),rc(40,20,150,220),rc(40,20,150,280),rc(40,20,150,340)],start:scatter([se(200,230,100),se(120,230,120),rc(40,220,150,260),rc(40,40,310,170),rc(40,20,150,220),rc(40,20,150,280),rc(40,20,150,340)],3501)},
+ {name:'Wreath',tip:'A ring, three berries and a bow. Eight pieces.',
+  target:[ci(300,200,190),ci(170,200,190),ci(50,200,70),ci(50,320,190),ci(50,80,190),tr(100,150,310,90),tr(100,250,310,270),ci(50,200,310)],start:scatter([ci(300,200,190),ci(170,200,190),ci(50,200,70),ci(50,320,190),ci(50,80,190),tr(100,150,310,90),tr(100,250,310,270),ci(50,200,310)],3524)},
+ {name:'Reindeer',tip:'A face, two ears, antlers with branches and a nose.',
+  target:[dr(220,200,250,180),lf(90,110,190,300),lf(90,290,190,60),rc(16,120,150,100,345),rc(16,120,250,100,15),rc(18,70,120,90,300),rc(18,70,280,90,60),ci(60,200,340)],start:scatter([dr(220,200,250,180),lf(90,110,190,300),lf(90,290,190,60),rc(16,120,150,100,345),rc(16,120,250,100,15),rc(18,70,120,90,300),rc(18,70,280,90,60),ci(60,200,340)],3547)},
+ {name:'Tiles',tip:'Four L shapes, each turned 90°, and a circle.',
+  target:[ll(200,150,150),ll(200,250,150,90),ll(200,250,250,180),ll(200,150,250,270),ci(100,200,200)],start:scatter([ll(200,150,150),ll(200,250,150,90),ll(200,250,250,180),ll(200,150,250,270),ci(100,200,200)],3570)},
+ {name:'Quilt',tip:'Four squares and a diamond that touches them all.',
+  target:[sq(160,130,130),sq(160,270,130),sq(160,130,270),sq(160,270,270),sq(170,200,200,45)],start:scatter([sq(160,130,130),sq(160,270,130),sq(160,130,270),sq(160,270,270),sq(170,200,200,45)],3593)},
+ {name:'Decagram',tip:'Two big pentagons, a circle, two small pentagons and a dot.',
+  target:[pg(320,200,200),pg(320,200,200,180),ci(210,200,200),pg(150,200,200),pg(150,200,200,180),ci(60,200,200)],start:scatter([pg(320,200,200),pg(320,200,200,180),ci(210,200,200),pg(150,200,200),pg(150,200,200,180),ci(60,200,200)],3616)},
+ {name:'Lotus',tip:'Six leaves through one point, 30° apart, and a center.',
+  target:[lf(320,200,200),lf(320,200,200,30),lf(320,200,200,60),lf(320,200,200,90),lf(320,200,200,120),lf(320,200,200,150),ci(90,200,200)],start:scatter([lf(320,200,200),lf(320,200,200,30),lf(320,200,200,60),lf(320,200,200,90),lf(320,200,200,120),lf(320,200,200,150),ci(90,200,200)],3639)},
+ {name:'Hypnosis',tip:'Squares and circles, each one just fitting inside the last. Seven layers.',
+  target:[sq(320,200,200),ci(320,200,200),sq(220,200,200,45),ci(220,200,200),sq(150,200,200),ci(150,200,200),sq(100,200,200,45)],start:scatter([sq(320,200,200),ci(320,200,200),sq(220,200,200,45),ci(220,200,200),sq(150,200,200),ci(150,200,200),sq(100,200,200,45)],3662)},
+ {name:'Crossfire',tip:'Four arrows aimed at the middle, and a circle.',
+  target:[ar(200,120,200),ar(200,280,200,180),ar(200,200,120,90),ar(200,200,280,270),ci(150,200,200)],start:scatter([ar(200,120,200),ar(200,280,200,180),ar(200,200,120,90),ar(200,200,280,270),ci(150,200,200)],3685)},
+ {name:'Stained glass',tip:'A circle, a plus, a diamond, a circle, a spark and a dot.',
+  target:[ci(340,200,200),pl(300,200,200),sq(210,200,200,45),ci(150,200,200),sp(150,200,200),ci(50,200,200)],start:scatter([ci(340,200,200),pl(300,200,200),sq(210,200,200,45),ci(150,200,200),sp(150,200,200),ci(50,200,200)],3708)},
+ {name:'Radiance',tip:'Four trapezoids around the middle, each turned 90°, and a circle.',
+  target:[tz(300,160,200,120),tz(300,160,200,280,180),tz(300,160,280,200,90),tz(300,160,120,200,270),ci(120,200,200)],start:scatter([tz(300,160,200,120),tz(300,160,200,280,180),tz(300,160,280,200,90),tz(300,160,120,200,270),ci(120,200,200)],3731)},
+ {name:'Nine circles',tip:'A 3 × 3 grid of circles. Every neighbor overlaps.',
+  target:[ci(160,120,120),ci(160,200,120),ci(160,280,120),ci(160,120,200),ci(160,200,200),ci(160,280,200),ci(160,120,280),ci(160,200,280),ci(160,280,280)],start:scatter([ci(160,120,120),ci(160,200,120),ci(160,280,120),ci(160,120,200),ci(160,200,200),ci(160,280,200),ci(160,120,280),ci(160,200,280),ci(160,280,280)],3754)},
+ {name:'The works',tip:'Seven layers, six kinds of shape, one center.',
+  target:[sq(340,200,200),ci(330,200,200),og(300,200,200),sp(270,200,200,45),pg(180,200,200),pg(180,200,200,180),ci(90,200,200)],start:scatter([sq(340,200,200),ci(330,200,200),og(300,200,200),sp(270,200,200,45),pg(180,200,200),pg(180,200,200,180),ci(90,200,200)],3777)},
 ];
 const PACKS=[
  {name:'First steps',lv:[0,1,2,3,4,5,6,7,8,9]},
@@ -547,17 +779,27 @@ const PACKS=[
  {name:'Century',lv:[90,91,92,93,94,95,96,97,98,99]},
  {name:'Animals',lv:[100,101,102,103,104,105,106,107,108,109]},
  {name:'Flags',lv:[110,111,112,113,114,115,116,117,118,119]},
- {name:'Halloween',lv:[120,121,122,123,124,125,126,127,128,129]}];
+ {name:'Halloween',lv:[120,121,122,123,124,125,126,127,128,129]},
+ {name:'Overlap lab',lv:[130,131,132,133,134,135,136,137,138,139]},
+ {name:'Kitchen',lv:[140,141,142,143,144,145,146,147,148,149]},
+ {name:'Garden',lv:[150,151,152,153,154,155,156,157,158,159]},
+ {name:'Ocean',lv:[160,161,162,163,164,165,166,167,168,169]},
+ {name:'Space',lv:[170,171,172,173,174,175,176,177,178,179]},
+ {name:'Sports',lv:[180,181,182,183,184,185,186,187,188,189]},
+ {name:'City',lv:[190,191,192,193,194,195,196,197,198,199]},
+ {name:'Music',lv:[200,201,202,203,204,205,206,207,208,209]},
+ {name:'Winter',lv:[210,211,212,213,214,215,216,217,218,219]},
+ {name:'Finale',lv:[220,221,222,223,224,225,226,227,228,229]}];
 const HINT_MS=15000;
 const $=id=>document.getElementById(id);
 const board=$('board'),bctx=board.getContext('2d'),tcv=$('target'),tctx=tcv.getContext('2d');
 const hitCtx=document.createElement('canvas').getContext('2d');
 // Matching happens on a larger off-screen field (board plus PAD on every side) so position on the board doesn't matter.
-const PAD=200,FIELD=N+2*PAD,SM=200,MS=SM/FIELD; // 4 board units per pixel
+const PAD=200,FIELD=N+2*PAD,SM=240,MS=SM/FIELD; // 0.3 px per board unit, so one 10-unit grid step is exactly 3 px
 const mkOff=()=>{const c=document.createElement('canvas');c.width=c.height=SM;return c.getContext('2d',{willReadFrequently:true})};
 const offP=mkOff(),offT=mkOff();
 const paths=new Map();
-// Every shape is one SVG path, centred on 0,0. The board (Path2D) and the tray icons both use it.
+// Every shape is one SVG path, centered on 0,0. The board (Path2D) and the tray icons both use it.
 function shapeD(p){
   const R=p.w/2,f=n=>+n.toFixed(2),poly=pts=>'M'+pts.map(q=>f(q[0])+' '+f(q[1])).join('L')+'Z';
   const ring=(n,inner,start)=>{const pts=[];for(let i=0;i<n;i++){const a=start+i*2*Math.PI/n,r=inner&&i%2?R*inner:R;pts.push([Math.cos(a)*r,Math.sin(a)*r])}return poly(pts)};
@@ -578,6 +820,16 @@ function shapeD(p){
     case 'bat':return poly([[-1,-.25],[-.62,-.42],[-.32,-.22],[-.16,-.5],[-.07,-.3],[.07,-.3],[.16,-.5],[.32,-.22],[.62,-.42],[1,-.25],[.78,.12],[.55,.02],[.4,.3],[.18,.18],[0,.42],[-.18,.18],[-.4,.3],[-.55,.02],[-.78,.12]].map(([x,y])=>[R*x,R*y]));
     case 'bolt':return poly([[-.05,-1],[.55,-1],[.15,-.15],[.55,-.15],[-.35,1],[-.05,.18],[-.45,.18]].map(([x,y])=>[R*x,R*y]));
     case 'chevron':return poly([[-1,-.55],[0,.15],[1,-.55],[1,-.05],[0,.65],[-1,-.05]].map(([x,y])=>[R*x,R*y]));
+    case 'ellipse':{const a=f(p.w/2),b=f(p.h/2);return `M${a} 0A${a} ${b} 0 1 1 ${-a} 0A${a} ${b} 0 1 1 ${a} 0Z`}
+    case 'trap':return poly([[-p.w/4,-p.h/2],[p.w/4,-p.h/2],[p.w/2,p.h/2],[-p.w/2,p.h/2]]);
+    case 'rtri':return poly([[-p.w/2,-p.h/2],[p.w/2,p.h/2],[-p.w/2,p.h/2]]);
+    case 'arch':{const a=p.w/2,b=p.h/2;return `M${-a} ${b}L${-a} ${f(a-b)}A${a} ${a} 0 0 1 ${a} ${f(a-b)}L${a} ${b}Z`}
+    case 'pent':return ring(5,0,-Math.PI/2);
+    case 'oct':return ring(8,0,Math.PI/8);
+    case 'kite':return poly([[0,-R],[.6*R,-.2*R],[0,R],[-.6*R,-.2*R]]);
+    case 'spark':return ring(8,.4,-Math.PI/2);
+    case 'ell':return poly([[-R,-R],[0,-R],[0,0],[R,0],[R,R],[-R,R]]);
+    case 'cloud':return `M${f(-.7*R)} ${f(.45*R)}A${f(.3*R)} ${f(.3*R)} 0 0 1 ${f(-.62*R)} ${f(-.13*R)}A${f(.34*R)} ${f(.34*R)} 0 0 1 ${f(-.1*R)} ${f(-.38*R)}A${f(.36*R)} ${f(.36*R)} 0 0 1 ${f(.52*R)} ${f(-.2*R)}A${f(.3*R)} ${f(.3*R)} 0 0 1 ${f(.7*R)} ${f(.45*R)}Z`;
     case 'heart':return `M0 ${f(R*.9)}C${f(-R*.35)} ${f(R*.6)} ${-R} ${f(R*.15)} ${-R} ${f(-R*.35)}C${-R} ${f(-R*.8)} ${f(-R*.45)} ${-R} 0 ${f(-R*.55)}C${f(R*.45)} ${-R} ${R} ${f(-R*.8)} ${R} ${f(-R*.35)}C${R} ${f(R*.15)} ${f(R*.35)} ${f(R*.6)} 0 ${f(R*.9)}Z`;
   }
 }
@@ -637,10 +889,11 @@ function startPack(k){openPacks.add(k);run={k,step:0,acc:0,t0:null};load(PACKS[k
 function practise(i){run=null;load(i,true)}
 const clone=a=>a.map(p=>({...p}));
 function load(i,wait){
+  if(!vs)try{localStorage.setItem('flipLast',i)}catch(e){}
   L=i;const lv=LEVELS[i];pieces=clone(lv.start);locks=new Set();sel=-1;moves=0;hist=[];won=false;hint=false;
   paused=!!wait;ready=!!wait;document.body.classList.toggle('paused',paused);lt0={acc:0,t0:wait?null:performance.now()};hintUsed=false;$('lname').textContent=(i+1)+'. '+lv.name;$('hint').textContent='Hint +15s';tick();$('ltip').textContent=lv.tip;labels();
   $('win').classList.remove('show');
-  disp=clone(pieces);fx=[];flash=0;pulse=null;tData=field(offT,lv.target,0,0);tBox=bbox(tData);shift={x:0,y:0};
+  disp=clone(pieces);fx=[];flash=0;pulse=null;minPx=Math.min(...lv.target.map(q=>{const d=field(offT,[q],0,0);let c=0;for(let i=0;i<d.length;i+=4)if(d[i]<128)c++;return c}));tData=field(offT,lv.target,0,0);tBox=bbox(tData);shift={x:0,y:0};
   sizeTarget();renderLevels();update();
 }
 let tBox=null,shift={x:0,y:0};
@@ -654,14 +907,17 @@ function bbox(d){let x0=SM,y0=SM,x1=-1,y1=-1;
   for(let y=0;y<SM;y++)for(let x=0;x<SM;x++)if(d[(y*SM+x)*4]<128){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
   return x1<0?null:{cx:(x0+x1)/2,cy:(y0+y1)/2};
 }
-function iou(d){let I=0,U=0;for(let i=0;i<d.length;i+=4){const a=d[i]<128,b=tData[i]<128;if(a&&b)I++;if(a||b)U++}return U?I/U:1}
+let misPx=0,bestMis=0,minPx=1e9;
+function iou(d){let I=0,U=0;for(let i=0;i<d.length;i+=4){const a=d[i]<128,b=tData[i]<128;if(a&&b)I++;if(a||b)U++}misPx=U-I;return U?I/U:1}
+// a level is solved only when the picture matches the target, down to its smallest piece
+const isExact=m=>m>=.97&&bestMis<=Math.max(2,.35*minPx);
 function score(){
   // line the player's picture up with the target by their centers, then try nearby grid steps for the best fit
   const pb=bbox(field(offP,pieces,0,0));if(!pb||!tBox)return 0;
   const ex=Math.round((tBox.cx-pb.cx)/MS/SNAP)*SNAP,ey=Math.round((tBox.cy-pb.cy)/MS/SNAP)*SNAP;
-  let best=0;
+  let best=0;bestMis=1e9;
   for(let dy=-SNAP;dy<=SNAP;dy+=SNAP)for(let dx=-SNAP;dx<=SNAP;dx+=SNAP){
-    const m=iou(field(offP,pieces,ex+dx,ey+dy));if(m>best){best=m;shift={x:ex+dx,y:ey+dy}}}
+    const m=iou(field(offP,pieces,ex+dx,ey+dy));if(m>best){best=m;bestMis=misPx;shift={x:ex+dx,y:ey+dy}}}
   return best;
 }
 // ---- feel: eased motion, sound, haptics, celebration ----
@@ -725,11 +981,11 @@ function render(){
     bctx.fillStyle=q.c;bctx.fill(path(q));if(q.c==='#ffffff'){bctx.lineWidth=1.5;bctx.strokeStyle='#141414';bctx.stroke(path(q))}bctx.restore()}
 }
 function update(check){
-  const m=score();lastM=m;kick();const pc=Math.round(m*100);
+  const m=score();lastM=m;kick();const pc=isExact(m)?100:Math.min(99,Math.floor(m*100));
   $('pct').textContent=pc+'%';$('bar').style.width=pc+'%';$('moves').textContent=moves;
   $('rl').disabled=$('rr').disabled=sel<0;$('undo').disabled=!hist.length;$('hint').classList.toggle('on',hint);$('grid').classList.toggle('on',grid);$('snd').classList.toggle('on',sound);
   renderTray();
-  if(check&&!won&&!vs&&m>=.97){won=true;sel=-1;celebrate();
+  if(check&&!won&&!vs&&isExact(m)){won=true;sel=-1;celebrate();
     if(!solved.includes(L)){solved.push(L);try{localStorage.setItem('flipSolved',JSON.stringify(solved))}catch(e){}}
     const mv=moves+' move'+(moves===1?'':'s');
     lt0.acc=lvElapsed();lt0.t0=null;const lt=lt0.acc,ns=starsFor(L,lt);
@@ -747,7 +1003,7 @@ function update(check){
       for(let i=0;i<ns;i++)setTimeout(()=>{blip([523,659,784][i],.25,.07,'triangle');buzz(15)},180+i*160)},reduce?0:750);
     blip(523,.12,.06);blip(784,.18,.05,'triangle',.08);buzz([20,40,30]);renderLevels();}
 }
-const NAMES={moon:'Moon',leaf:'Leaf',drop:'Drop',quarter:'Quarter circle',ghost:'Ghost',bat:'Bat',bolt:'Lightning',chevron:'Chevron',rect:'Square',circle:'Circle',tri:'Triangle',star:'Star',hex:'Hexagon',plus:'Plus',arrow:'Arrow',semi:'Half circle',heart:'Heart'};
+const NAMES={ellipse:'Oval',trap:'Trapezoid',rtri:'Right triangle',arch:'Arch',pent:'Pentagon',oct:'Octagon',kite:'Kite',spark:'Spark',ell:'L shape',cloud:'Cloud',moon:'Moon',leaf:'Leaf',drop:'Drop',quarter:'Quarter circle',ghost:'Ghost',bat:'Bat',bolt:'Lightning',chevron:'Chevron',rect:'Square',circle:'Circle',tri:'Triangle',star:'Star',hex:'Hexagon',plus:'Plus',arrow:'Arrow',semi:'Half circle',heart:'Heart'};
 function icon(p){
   const m=Math.max(p.w,p.h),v=m*.72;
   return `<svg viewBox="${-v} ${-v} ${2*v} ${2*v}" aria-hidden="true"><path transform="rotate(${p.r})" d="${shapeD(p)}"/></svg>`;
@@ -770,7 +1026,7 @@ function renderCluster(){
 $('cluster').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)practise(+b.dataset.i)};
 // packs start folded except the one you're in; tap a pack's name to open or close it
 const openPacks=new Set();
-// faint picture behind each pack card (viewBox 0 0 100 100, filled with the ink colour)
+// faint picture behind each pack card (viewBox 0 0 100 100, filled with the ink color)
 const PACK_ART={
  'First steps':'<ellipse cx="34" cy="62" rx="11" ry="17"/><circle cx="27" cy="38" r="4"/><circle cx="35" cy="36" r="4"/><circle cx="42" cy="40" r="3.5"/><ellipse cx="66" cy="44" rx="11" ry="17"/><circle cx="59" cy="20" r="4"/><circle cx="67" cy="18" r="4"/><circle cx="74" cy="22" r="3.5"/>',
  'Getting tricky':'<rect x="22" y="44" width="40" height="34" rx="2"/><rect x="12" y="76" width="60" height="8" rx="3"/><rect x="22" y="66" width="40" height="5" fill-opacity=".4"/><path d="M60 40 86 14 90 18 64 44Z"/><path d="M86 4l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z"/>',
@@ -784,15 +1040,26 @@ const PACK_ART={
  'Century':'<path d="M28 8h44v18a22 22 0 0 1-44 0Z"/><path fill-rule="evenodd" d="M14 12h16v6H20c0 10 4 16 10 18v6c-10-2-16-12-16-30ZM86 12H70v6h10c0 10-4 16-10 18v6c10-2 16-12 16-30Z"/><rect x="45" y="48" width="10" height="20"/><rect x="30" y="68" width="40" height="10" rx="2"/><rect x="24" y="80" width="52" height="10" rx="2"/>',
  'Animals':'<ellipse cx="50" cy="66" rx="20" ry="17"/><ellipse cx="24" cy="42" rx="9" ry="12"/><ellipse cx="40" cy="26" rx="9" ry="12"/><ellipse cx="60" cy="26" rx="9" ry="12"/><ellipse cx="76" cy="42" rx="9" ry="12"/>',
  'Flags':'<rect x="16" y="8" width="6" height="88" rx="2"/><path d="M22 12c14-6 22 6 36 0s20-4 30 0v40c-10-4-16-6-30 0s-22-6-36 0Z"/>',
+ 'Overlap lab':'<path fill-rule="evenodd" d="M38 20a30 30 0 1 0 .1 0ZM62 20a30 30 0 1 0 .1 0Z"/>',
+ 'Kitchen':'<path fill-rule="evenodd" d="M10 22h80L50 94ZM38 40a6 6 0 1 0 .1 0ZM60 42a6 6 0 1 0 .1 0ZM50 60a6 6 0 1 0 .1 0Z"/><rect x="8" y="8" width="84" height="10" rx="4"/>',
+ 'Garden':'<circle cx="50" cy="20" r="13"/><circle cx="76" cy="38" r="13"/><circle cx="66" cy="66" r="13"/><circle cx="34" cy="66" r="13"/><circle cx="24" cy="38" r="13"/><path fill-rule="evenodd" d="M50 30a16 16 0 1 0 .1 0ZM50 38a8 8 0 1 1-.1 0Z"/>',
+ 'Ocean':'<path d="M8 50C24 24 56 24 72 50 56 76 24 76 8 50Z"/><path d="M66 50 94 30V70Z"/>',
+ 'Space':'<path fill-rule="evenodd" d="M50 24a26 26 0 1 0 .1 0ZM4 62C20 40 76 26 96 38 80 60 24 74 4 62ZM18 58C34 62 66 52 82 42 66 40 34 48 18 58Z"/>',
+ 'Sports':'<path d="M30 4h16L58 40H42ZM70 4H54L42 40h16Z"/><path fill-rule="evenodd" d="M50 38a28 28 0 1 0 .1 0ZM50 48a18 18 0 1 1-.1 0Z"/>',
+ 'City':'<path d="M8 92V40h22v52ZM34 92V12h28v80ZM66 92V52h26v40Z"/>',
+ 'Music':'<path d="M38 10 86 4v58a14 11 0 1 1-8-10V22L46 26v46a14 11 0 1 1-8-10Z"/>',
+ 'Winter':'<path d="M46 4h8v92h-8Z"/><path d="M46 4h8v92h-8Z" transform="rotate(60 50 50)"/><path d="M46 4h8v92h-8Z" transform="rotate(120 50 50)"/>',
+ 'Finale':'<path d="M8 84V26l22 24L50 14l20 36 22-24v58Z"/>',
  'Halloween':'<path fill-rule="evenodd" d="M50 26c-6-4-18-4-26 2-12 8-14 32-2 48 8 10 20 12 28 8 8 4 20 2 28-8 12-16 10-40-2-48-8-6-20-6-26-2ZM32 46l10 6-10 6ZM68 46l-10 6 10 6ZM30 66h40l-6 8-6-5-8 6-8-6-6 5Z"/><path d="M47 26c0-8 2-14 8-18l4 3c-5 4-6 9-6 15Z"/>'
 };
 function renderLevels(){
+  $('prog').textContent=solved.length+' of '+LEVELS.length+' levels solved · '+Object.values(starBest).reduce((a,b)=>a+b,0)+' of '+LEVELS.length*3+' stars';
   if(!renderLevels.seen){renderLevels.seen=1;openPacks.add(PACKS.findIndex(p=>p.lv.includes(L)))}
   renderCluster();
   $('levels').innerHTML=PACKS.map((p,k)=>{const o=openPacks.has(k);return `<div class="pack${run&&run.k===k?' cur':''}">${PACK_ART[p.name]?`<svg class="art" viewBox="0 0 100 100" aria-hidden="true">${PACK_ART[p.name]}</svg>`:''}
     <button class="tog" data-t="${k}" aria-expanded="${o}" aria-controls="dr${k}"><span class="chev" aria-hidden="true"></span><span><span class="pn">${p.name}</span><span class="pb" style="display:block">${p.lv.reduce((a,i)=>a+(starBest[i]||0),0)}/${p.lv.length*3} ★ · ${best[k]?'best '+fmt(best[k]):'not raced'}</span></span></button>
     <button class="play" data-k="${k}" aria-label="Play ${p.name} timed">Play</button>
-    <div class="drawer${o?' open':''}" id="dr${k}"><div><div class="levels">${p.lv.map(i=>`<button data-i="${i}" ${starBest[i]?`data-s="${'★'.repeat(starBest[i])}"`:''} class="${solved.includes(i)?'done':''} ${i===L?'cur':''}" aria-label="Practise level ${i+1}: ${LEVELS[i].name}" ${o?'':'tabindex="-1"'}>${i+1}</button>`).join('')}</div></div></div></div>`}).join('');
+    <div class="drawer${o?' open':''}" id="dr${k}"><div><div class="levels">${p.lv.map(i=>`<button data-i="${i}" ${starBest[i]?`data-s="${'★'.repeat(starBest[i])}"`:''} class="${solved.includes(i)?'done':''} ${i===L?'cur':''}" aria-label="Practice level ${i+1}: ${LEVELS[i].name}" ${o?'':'tabindex="-1"'}>${i+1}</button>`).join('')}</div></div></div></div>`}).join('');
 }
 function sizeBoard(){dpr=window.devicePixelRatio||1;const w=Math.round(board.clientWidth*dpr);if(w&&board.width!==w){board.width=board.height=w;render()}}
 function sizeTarget(){const w=Math.round((tcv.clientWidth||120)*(window.devicePixelRatio||1));tcv.width=tcv.height=w;draw(tctx,LEVELS[L].target,w/N)}
@@ -918,8 +1185,8 @@ const FB_CFG={apiKey:"AIzaSyAILrp6jkBrznPzkFdEZJ1S71Tlh2Q2Nsw",authDomain:"kened
   storageBucket:"kenedystatner.firebasestorage.app",messagingSenderId:"2301243729",appId:"1:2301243729:web:de3b4a0df6b5c3085e6370"};
 const FB_SDK='https://www.gstatic.com/firebasejs/13.4.0/';
 const GRACE=5000,COUNT=3500,DROP=10000;
-const POOLS={any:[0,129],easy:[0,29],medium:[30,69],hard:[70,99],themes:[100,129]};
-const POOL_NAMES={any:'Any level',easy:'Easy (1–30)',medium:'Medium (31–70)',hard:'Hard (71–100)',themes:'Animals, flags & Halloween (101–130)'};
+const POOLS={any:[0,229],easy:[0,29],medium:[30,69],hard:[70,99],themes:[100,229]};
+const POOL_NAMES={any:'Any level',easy:'Easy (1–30)',medium:'Medium (31–70)',hard:'Hard (71–100)',themes:'Themed packs (101–230)'};
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let DB=null;
 
@@ -993,6 +1260,7 @@ function openVersus(){
   showModal(`<h3>Versus</h3>
     <label class="fl">Your name<input id="vsname" maxlength="16" autocomplete="nickname" value="${esc(myName())}" placeholder="Player"></label>
     <p class="rankline" id="vsrank"></p>
+    <p class="hintl" id="vsonline">${esc(onlineText())}</p>
     <button class="big" id="vsfind">Find a match</button>
     <p class="hintl">Ranked: plays the next person who is also looking. Winning raises your rating.</p>
     <div class="or">or play a friend</div>
@@ -1004,7 +1272,7 @@ function openVersus(){
   vsEl('vsclose').onclick=hideModal;
   vsEl('vsfind').onclick=quickMatch;
   vsEl('vsboard').onclick=showBoard;
-  getDB().then(db=>db.get('ranks/'+db.uid)).then(r=>{const e=vsEl('vsrank');if(e)e.innerHTML='Your rank: <b>'+esc(rankTxt(r&&r.rating||R0))+'</b>'+(r?' · '+(r.w||0)+'–'+(r.l||0):' · unranked yet')}).catch(()=>{});
+  getDB().then(db=>{presence(vs?'play':mm?'search':'menu');return db.get('ranks/'+db.uid)}).then(r=>{const e=vsEl('vsrank');if(e)e.innerHTML='Your rank: <b>'+esc(rankTxt(r&&r.rating||R0))+'</b>'+(r?' · '+(r.w||0)+'–'+(r.l||0):' · unranked yet')}).catch(()=>{});
   vsEl('vscreate').onclick=()=>enter(null);
   vsEl('vsjoin').onclick=()=>enter(vsEl('vscode').value);
   vsEl('vscode').onkeydown=e=>{if(e.key==='Enter')enter(vsEl('vscode').value)};
@@ -1017,6 +1285,25 @@ async function showBoard(){
     const rows=await db.top('ranks','rating',25);
     vsEl('vsbl').innerHTML=rows.length?rows.map((p,i)=>`<li class="${p.id===db.uid?'you':''}"><span class="pos">${i+1}</span><span class="nm">${esc(p.name)}${p.id===db.uid?' (you)':''}</span><span class="tr">${tierOf(p.rating)}</span><b>${Math.round(p.rating)}</b><small>${p.w||0}–${p.l||0}</small></li>`).join(''):'<li>No ranked matches yet. Be the first.</li>';
   }catch(e){vsErr('Could not load the leaderboard.')}
+}
+// ---------- who is online ----------
+let onlineN={all:0,search:0,play:0};
+function onlineText(){
+  const n=onlineN;if(!n.all)return '';
+  const others=Math.max(0,n.search-(mm?1:0)),pl=(k,w)=>k+' '+w+(k===1?'':'s');
+  return pl(n.all,'player')+' online · '+(mm?pl(others,'other player'):pl(others,'player'))+' looking for a match · '+n.play+' in a match';
+}
+function paintOnline(){const e=vsEl('vsonline');if(e)e.textContent=onlineText()}
+async function presence(state){
+  if(!DB)return;const p='online/'+DB.uid;presence.state=state;
+  try{
+    if(!presence.armed){presence.armed=true;
+      DB.onConn(()=>{DB.onDisc(p,null);DB.set(p,{s:presence.state,at:DB.now()}).catch(()=>{})});
+      DB.on('online',v=>{const now=DB.now(),xs=Object.values(v||{}).filter(x=>x&&now-x.at<6*36e5);
+        onlineN={all:xs.length,search:xs.filter(x=>x.s==='search').length,play:xs.filter(x=>x.s==='play').length};paintOnline()});
+    }
+    await DB.onDisc(p,null);await DB.set(p,{s:state,at:DB.now()});
+  }catch(e){console.warn('presence',e)}
 }
 function vsErr(t){const e=vsEl('vserr');if(e)e.textContent=t}
 function takeName(){
@@ -1063,6 +1350,7 @@ async function enter(code,opts={}){
   const onPath='rooms/'+code+'/players/'+db.uid+'/on';
   const offConn=db.onConn(()=>{if(vs&&vs.code===code){db.onDisc(onPath,false);db.set(onPath,true).catch(()=>{})}});
   vs={offConn,code,uid:db.uid,phase:'lobby',n:0,done:new Set(),score:{me:0,them:0},sent:false,dropAt:0,random:!!opts.auto};
+  presence('play');
   document.body.classList.add('vs');
   setPausedOff();
   unsub=db.on('rooms/'+code,onRoom);
@@ -1081,6 +1369,7 @@ function showSearching(){
   showModal(`<h3>Finding a match</h3>
     <div class="code" style="font-size:40px;letter-spacing:.05em">${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</div>
     <p class="status">Looking for another player…</p>
+    <p class="hintl" id="vsonline">${esc(onlineText())}</p>
     <p class="hintl">Keep this page open. When someone else taps Find a match, the game starts.</p>
     <p class="err" id="vserr"></p>
     <button class="ghost" id="vscancel">Cancel</button>`);
@@ -1093,7 +1382,7 @@ async function quickMatch(){
   // keep the seat cached locally: a Firebase transaction runs first against the local copy,
   // and without one the heartbeat would see an empty seat and give up before asking the server
   mm.offSeat=db.on('queue/waiting',()=>{});
-  showSearching();
+  presence('search');showSearching();
   mm.clock=setInterval(()=>{if(!mm)return;showSearching();if(db.now()-mm.t0>MM_LIMIT)giveUp()},1000);
   // the waiting player hears about its room here
   mm.offMatch=db.on('queue/match/'+db.uid,async code=>{
@@ -1146,7 +1435,7 @@ function stopSearch(removeSeat=true){
 }
 function cancelSearch(){stopSearch(true);openVersus()}
 function giveUp(){
-  stopSearch(true);
+  stopSearch(true);presence('menu');
   showModal(`<h3>No one's around</h3><p class="hintl">Nobody else was looking for a match in the last 2 minutes. Try again, or create a private match and send a friend the code.</p>
     <button class="big" id="vsagain">Try again</button><button class="ghost" id="vsback">Back</button>`);
   vsEl('vsagain').onclick=quickMatch;vsEl('vsback').onclick=openVersus;
@@ -1197,7 +1486,9 @@ function vsTick(){
     const left=m.startAt-now;
     if(left<=0){vs.phase='play';vsHide=false;won=false;document.body.classList.remove('vshide');blip(880,.15,.08);buzz(25);update();renderBar(lastRoom)}
     else{const s=Math.ceil(left/1000);if(s!==vs.lastBeep&&s<=3){vs.lastBeep=s;blip(520,.08,.06)}
-      ban.hidden=false;ban.className='vsban big';ban.textContent=s>3?'Get ready…':String(s);return}
+      ban.hidden=false;ban.className='vsban big';
+      if(vs.multBeep!==m.n){vs.multBeep=m.n;if(m.mult>1){blip(392,.1,.06);blip(523,.1,.06,'triangle',.1);blip(659,.16,.07,'triangle',.2);buzz([15,40,15])}}
+      ban.innerHTML=`<span class="rd">Round ${m.round}</span><span class="mx${m.mult>1?' hot':''}">${fmtMult(m.mult)} damage</span><span class="n">${s>3?'Get ready':s}</span>`;return}
   }
   const firstAt=lastRoom.firsts&&lastRoom.firsts[vs.n];
   if(vs.phase==='play'&&firstAt&&!vs.sent){
@@ -1237,7 +1528,7 @@ function paint(cv,ps,sh){
 //   damage = max(5, accuracy gap in points) × round multiplier   (multiplier = 1, 1.5, 2, 2.5 …)
 // Within 1 point counts as a tie: the later submitter takes the minimum 5 × multiplier.
 // The host does the scoring and writes it to the room, so both screens always show the same numbers.
-const HP0=100,NEXT_GAP=7000,MIN_DMG=5;
+const HP0=100,NEXT_GAP=9000,MIN_DMG=5;
 // ---------- ranking ----------
 // Matchmaking games are ranked (private code matches are not). Everyone starts at 1000; Elo with K = 32.
 const R0=1000,KF=32;
@@ -1267,6 +1558,14 @@ function onRoom(r){
   if(!me(r)){exitVersus();return}
   lastRoom=r;
   const o=opp(r),m=r.match,host=r.host===vs.uid;
+  // tell a player on the results screen that the other one asked for a rematch (or left)
+  if(vs.phase==='results'&&m&&r.game&&r.game.over){const el=vsEl('vsrem'),nx=m.n+1;
+    if(el){
+      if(!o||o.on===false)el.textContent=(o?o.name:'Your opponent')+' left the match.';
+      else if(o.ready>=nx&&me(r).ready<nx){el.textContent=o.name+' wants a rematch!';el.classList.add('want');
+        const rb=vsEl('vsre');rb&&rb.classList.add('pulse');
+        if(vs.remNoted!==nx){vs.remNoted=nx;blip(660,.1,.07);blip(880,.14,.07,'triangle',.12);buzz([20,60,20])}}
+    }}
   const next=(m?m.n:0)+1;
   // host starts the next round once both players are ready for it
   if(host&&o&&o.on!==false&&me(r).ready>=next&&o.ready>=next&&vs.starting!==next){vs.starting=next;hostStartRound(r,next)}
@@ -1307,25 +1606,26 @@ async function hostScore(r){
   let loser,why;
   if(gap<1){loser=mine.at<=theirs.at?o.uid:vs.uid;why='tie'}else{loser=a>b?o.uid:vs.uid;why='acc'}
   const dmg=Math.round(Math.max(MIN_DMG,gap<1?0:gap)*m.mult);
-  const hp={...r.game.hp};hp[loser]=Math.max(0,(hp[loser]??HP0)-dmg);
+  const hp0={...r.game.hp},hp={...r.game.hp};hp[loser]=Math.max(0,(hp[loser]??HP0)-dmg);
   const over=hp[loser]<=0?(loser===vs.uid?o.uid:vs.uid):null;
   const acc={[vs.uid]:Math.round(a*1000)/10,[o.uid]:Math.round(b*1000)/10};
   const rank=over&&r.random?await rateMatch(r,over):null;
-  DB.set('rooms/'+vs.code+'/results/'+m.n,{acc,loser,dmg,hp,over,why,mult:m.mult,round:m.round,...(rank?{rank}:{})});
+  DB.set('rooms/'+vs.code+'/results/'+m.n,{acc,loser,dmg,hp,hp0,over,why,mult:m.mult,round:m.round,...(rank?{rank}:{})});
   DB.update('rooms/'+vs.code+'/game',{hp,over});
 }
 
 function startMatch(m){
+  (vs.resT||[]).forEach(clearTimeout);vs.resT=[];vs.hpShown=null;
   vs.n=m.n;vs.phase='count';vs.sent=false;vs.dropAt=0;vs.level=m.level;vs.pending=null;
   hideModal();vsEl('vsres').hidden=true;
   load(m.level);setPausedOff();
   won=true;vsHide=true;document.body.classList.add('vshide');sel=-1;update();
 }
 
+function hpRow(uid,name,v,cls){v=Math.max(0,v??HP0);return `<div class="hp ${cls}" data-u="${esc(uid||'')}"><span>${esc(name)}</span><b>${v}</b><i><u style="width:${v}%"></u></i></div>`}
 function hpBars(r,hp){
-  const o=opp(r)||{name:'Opponent'},h=hp||(r.game&&r.game.hp)||{};
-  const row=(name,v,cls)=>`<div class="hp ${cls}"><span>${esc(name)}</span><b>${v??HP0}</b><i><u style="width:${Math.max(0,v??HP0)}%"></u></i></div>`;
-  return row('You',h[vs.uid],'me')+row(o.name,o.uid?h[o.uid]:HP0,'them');
+  const o=opp(r)||{name:'Opponent'},h=hp||vs.hpShown||(r.game&&r.game.hp)||{};
+  return hpRow(vs.uid,'You',h[vs.uid],'me')+hpRow(o.uid,o.name,o.uid?h[o.uid]:HP0,'them');
 }
 
 function renderBar(r){
@@ -1333,8 +1633,9 @@ function renderBar(r){
   b.hidden=false;const o=opp(r),m=r&&r.match;
   const subs=m&&r.subs&&r.subs[m.n]||{};
   const os=!o?'not here':o.on===false?'has disconnected':subs[o.uid]?'has submitted':vs.phase==='count'?'is getting ready':'is building…';
-  const head=m&&r.game&&!r.game.over?`Round ${m.round} · ${fmtMult(m.mult)} damage`:(vs.random?'Matchmaking':'Versus · '+esc(vs.code));
-  b.innerHTML=`<div class="vsh"><span>${head}</span><span>${vs.random?'':esc(vs.code)}</span></div>
+  const live=m&&r.game&&!r.game.over;
+  b.innerHTML=`<div class="vsh"><span>${live?'Round '+m.round:(vs.random?'Matchmaking':'Versus')}</span><span>${vs.random?'Ranked':esc(vs.code)}</span></div>
+    ${live?`<div class="mult${m.mult>1?' hot':''}"><b>${fmtMult(m.mult)}</b><span>damage this round</span></div>`:''}
     ${r&&r.game?hpBars(r):''}
     <div class="vso"><b>${esc(o?o.name:'Opponent')}</b> ${esc(os)}</div>
     <div class="vst" id="vst"></div>
@@ -1343,6 +1644,23 @@ function renderBar(r){
   vsEl('vssub').onclick=()=>submit(false);vsEl('vsleave2').onclick=leave;
 }
 
+function countTo(el,to,dur,dec){
+  const t0=performance.now();let last=0;
+  const step=t=>{if(!el.isConnected)return;const u=Math.min(1,(t-t0)/dur),v=to*(1-(1-u)**3);el.textContent=v.toFixed(dec)+(dec?'%':'');
+    if(t-last>70&&u<1){last=t;blip(500+400*u,.02,.03)}
+    if(u<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+}
+// the health bar takes the hit: shake, flash, drain and a floating damage number
+function hitBars(uid,from,to,dmg){
+  document.querySelectorAll('.hp').forEach(row=>{
+    if(row.dataset.u!==uid)return;
+    const u=row.querySelector('u'),b=row.querySelector('b');
+    u.style.width=Math.max(0,to)+'%';row.classList.remove('hit');void row.offsetWidth;row.classList.add('hit');
+    const t0=performance.now(),run=t=>{if(!b.isConnected)return;const k=Math.min(1,(t-t0)/700);b.textContent=Math.round(from+(to-from)*k);if(k<1)requestAnimationFrame(run)};requestAnimationFrame(run);
+    const f=document.createElement('em');f.className='dmg';f.textContent='−'+dmg;row.appendChild(f);setTimeout(()=>f.remove(),1600);
+  });
+}
 function showResults(r,res,dropped){
   const m=r.match;if(!m||vs.done.has(m.n))return;
   vs.done.add(m.n);vs.phase='results';vsEl('vsban').hidden=true;
@@ -1350,30 +1668,54 @@ function showResults(r,res,dropped){
   const mine=subs[vs.uid],theirs=o.uid&&subs[o.uid];
   const A=accuracy(mine&&mine.p,m.level),B=theirs?accuracy(theirs.p,m.level):{acc:0,shift:{x:0,y:0}};
   const iLost=res.loser===vs.uid,over=res.over,iWon=over===vs.uid;
-  if(over){vs.score[iWon?'me':'them']++}
+  if(over)vs.score[iWon?'me':'them']++;
+  const hp0=res.hp0||{...res.hp,[res.loser]:Math.min(HP0,(res.hp[res.loser]||0)+res.dmg)};
+  vs.hpShown=hp0;
+  const accOf=u=>res.acc&&u?res.acc[u]:null,a1=accOf(vs.uid),a2=accOf(o.uid);
   const first=theirs&&mine?(mine.at<=theirs.at?'me':'them'):'';
   const tag=(who,s)=>[first===who?'First to submit':'',s&&s.auto?'Time ran out':''].filter(Boolean).join(' · ');
-  const accTxt=who=>{const v=res.acc&&res.acc[who==='me'?vs.uid:o.uid];return v==null?'—':v.toFixed(1)+'%'};
-  const title=over?(iWon?'You win the match!':esc(o.name)+' wins the match'):(iLost?'You lose '+res.dmg:esc(o.name)+' loses '+res.dmg);
-  const why=res.why==='drop'?esc(o.name)+' disconnected':res.why==='tie'?`Tie on accuracy: later submit takes ${MIN_DMG} × ${fmtMult(res.mult)}`:
-    `Accuracy gap ${(Math.abs((res.acc[vs.uid]||0)-((o.uid&&res.acc[o.uid])||0))).toFixed(1)} × ${fmtMult(res.mult)} damage`;
+  const math=res.why==='drop'?`${esc(o.name)} disconnected`:res.why==='tie'?`Tie on accuracy: the later submit takes ${MIN_DMG} <b class="mx">× ${res.mult}</b> = <b>${res.dmg}</b> damage`:
+    `Accuracy gap ${Math.abs((a1||0)-(a2||0)).toFixed(1)} <b class="mx">× ${res.mult}</b> = <b>${res.dmg}</b> damage`;
+  const rk=over&&res.rank&&res.rank[vs.uid];
   const box=vsEl('vsres');box.hidden=false;
   box.innerHTML=`<div class="rbox">
-    <h3 class="${(over?iWon:!iLost)?'w':'l'}">${title}</h3>
-    <p class="hintl">Round ${res.round}: ${esc(LEVELS[m.level].name)} · ${why}</p>
+    <h3 id="rtitle">Round ${res.round} <span class="mxb${res.mult>1?' hot':''}">${fmtMult(res.mult)} damage</span></h3>
+    <p class="hintl">Level ${m.level+1}: ${esc(LEVELS[m.level].name)}</p>
     <div class="trio">
       <figure><canvas id="rc0"></canvas><figcaption><b>Target</b></figcaption></figure>
-      <figure class="${!iLost?'best':''}"><canvas id="rc1"></canvas><figcaption><b>You</b><span class="acc">${accTxt('me')}</span><small>${tag('me',mine)}</small></figcaption></figure>
-      <figure class="${iLost?'best':''}"><canvas id="rc2"></canvas><figcaption><b>${esc(o.name)}</b><span class="acc">${accTxt('them')}</span><small>${tag('them',theirs)}</small></figcaption></figure>
+      <figure id="rf1"><canvas id="rc1"></canvas><figcaption><b>You</b><span class="acc" id="ra1">…</span><small>${tag('me',mine)}</small></figcaption></figure>
+      <figure id="rf2"><canvas id="rc2"></canvas><figcaption><b>${esc(o.name)}</b><span class="acc" id="ra2">…</span><small>${tag('them',theirs)}</small></figcaption></figure>
     </div>
-    <div class="hps">${hpBars(r,res.hp)}</div>
-    ${over&&res.rank&&res.rank[vs.uid]?`<p class="rankchg ${res.rank[vs.uid].to>=res.rank[vs.uid].from?'up':'down'}">Ranked: ${Math.round(res.rank[vs.uid].from)} → <b>${Math.round(res.rank[vs.uid].to)}</b> (${res.rank[vs.uid].to>=res.rank[vs.uid].from?'+':''}${Math.round(res.rank[vs.uid].to-res.rank[vs.uid].from)}) · ${tierOf(res.rank[vs.uid].to)}${tierOf(res.rank[vs.uid].to)!==tierOf(res.rank[vs.uid].from)?(res.rank[vs.uid].to>res.rank[vs.uid].from?' · promoted!':' · demoted'):''}</p>`:''}
-    ${over?`<p class="tally">Matches: you ${vs.score.me} – ${vs.score.them} ${esc(o.name)}</p>
-      <button class="big" id="vsre">Rematch</button>`:`<p class="status" id="vsnext">Next round starting soon…</p>`}
+    <p class="math" id="rmath" style="visibility:hidden">${math}</p>
+    <div class="hps">${hpBars(r,hp0)}</div>
+    <div id="rend" style="visibility:hidden">
+      ${rk?`<p class="rankchg ${rk.to>=rk.from?'up':'down'}">Ranked: ${Math.round(rk.from)} → <b>${Math.round(rk.to)}</b> (${rk.to>=rk.from?'+':''}${Math.round(rk.to-rk.from)}) · ${tierOf(rk.to)}${tierOf(rk.to)!==tierOf(rk.from)?(rk.to>rk.from?' · promoted!':' · demoted'):''}</p>`:''}
+      ${over?`<p class="tally">Matches: you ${vs.score.me} – ${vs.score.them} ${esc(o.name)}</p><p class="status" id="vsrem"></p>
+        <button class="big" id="vsre">Rematch</button>`:`<p class="status" id="vsnext">Next round starting soon…</p>`}
+    </div>
     <button class="ghost" id="vsleave3">Leave match</button></div>`;
   requestAnimationFrame(()=>{paint(vsEl('rc0'),LEVELS[m.level].target,{x:0,y:0});paint(vsEl('rc1'),mine&&mine.p,A.shift);paint(vsEl('rc2'),theirs&&theirs.p,B.shift)});
-  const good=over?iWon:!iLost;
-  if(good){if(over)celebrate();blip(523,.15,.07);blip(659,.15,.07,'triangle',.12);blip(784,.25,.07,'triangle',.24)}else{blip(330,.2,.06);blip(262,.3,.06,'triangle',.18);buzz([30,40,30])}
+  // staged reveal: your score, their score, the damage sum, the hit, then what happens next
+  const k=reduce||res.why==='drop'?.25:1,n=m.n;
+  const at=(ms,fn)=>vs.resT.push(setTimeout(()=>{if(vs&&vs.phase==='results'&&vs.n===n)fn()},ms*k));
+  vs.resT=vs.resT||[];
+  const show=(id,v)=>{const e=vsEl(id);if(e){if(v==null)e.textContent='—';else countTo(e,v,650*k,1)}};
+  at(500,()=>show('ra1',a1));
+  at(1400,()=>show('ra2',a2));
+  at(2300,()=>{const w=vsEl(iLost?'rf2':'rf1');if(w&&res.why!=='drop')w.classList.add('best');vsEl('rmath').style.visibility='visible';blip(440,.08,.06)});
+  at(3100,()=>{
+    vs.hpShown=res.hp;
+    if(res.dmg>0){hitBars(res.loser,hp0[res.loser]??HP0,res.hp[res.loser]??0,res.dmg);
+      blip(110,.25,.12,'square');blip(70,.35,.1,'sawtooth',.05);buzz(iLost?[60,40,90]:30);
+      if(iLost){const rb=box.querySelector('.rbox');rb&&rb.classList.add('shake')}}
+    const t=vsEl('rtitle');t.className=iLost?'l':'w';t.textContent=res.why==='drop'?o.name+' left':iLost?'You lose '+res.dmg:o.name+' loses '+res.dmg;
+  });
+  at(4200,()=>{
+    vsEl('rend').style.visibility='visible';
+    if(over){const t=vsEl('rtitle');t.className=iWon?'w':'l';t.textContent=iWon?'You win the match!':o.name+' wins the match';
+      if(iWon){celebrate();blip(523,.15,.07);blip(659,.15,.07,'triangle',.12);blip(784,.25,.07,'triangle',.24)}else{blip(330,.2,.06);blip(262,.3,.06,'triangle',.18)}
+      onRoom(lastRoom)}
+  });
   if(over){
     vsEl('vsre').onclick=()=>{box.hidden=true;vs.phase='lobby';DB.set('rooms/'+vs.code+'/players/'+vs.uid+'/ready',m.n+1);showLobby(lastRoom)};
   }else if(!dropped){
@@ -1398,14 +1740,17 @@ async function leave(){
 function exitVersus(){
   if(vs&&vs.offConn)vs.offConn();
   if(unsub)unsub();unsub=null;clearInterval(vsTimer);
-  vs=null;lastRoom=null;vsHide=false;won=false;
+  (vs&&vs.resT||[]).forEach(clearTimeout);
+  vs=null;lastRoom=null;presence('menu');vsHide=false;won=false;
   document.body.classList.remove('vs','vshide');vsEl('vsbar').hidden=true;vsEl('vsban').hidden=true;vsEl('vsres').hidden=true;
   load(L,true);
 }
 vsEl('vsbtn').onclick=openVersus;
 document.addEventListener('keydown',e=>{if(vs&&e.key==='Enter'&&vs.phase==='play'&&!e.target.closest('input,select,button'))submit(false)});
 
+const L0=(()=>{try{return +localStorage.getItem('flipLast')||0}catch(e){return 0}})();
 sizeBoard();load(0,true);
+if(L0>0&&L0<LEVELS.length){openPacks.clear();openPacks.add(PACKS.findIndex(p=>p.lv.includes(L0)));load(L0,true)}
 }
 </script>
 </body>

@@ -2,13 +2,17 @@
 
 A black-and-white puzzle game. Drag and rotate shapes to rebuild the target picture; wherever shapes overlap, black and white flip. Only how the shapes sit against each other counts, not where they are on the board.
 
-- 130 levels in 13 packs of 10, including Animals, Flags and Halloween
+- 230 levels in 23 packs of 10, from first steps to themed packs (Kitchen, Garden, Ocean, Space, Sports, City, Music, Winter and more)
 - Timed pack runs with best times, and 1–3 stars per level
 - **Versus**: head-to-head matches over the internet, with matchmaking or a private code (Firebase Realtime Database)
 - Works on phones (drag, two-finger twist) and computers (drag, scroll to rotate, right-click to lock)
 - No build step, no server, no dependencies: everything is in `index.html`
 
 Made by [Kenedy Statner](https://kenedystatner.com).
+
+## Solving rule
+
+A level is solved when the picture matches the target exactly, down to its smallest piece. Position on the board does not matter, only how the pieces sit against each other. The match bar reads 100% only for an exact match.
 
 ## Files
 
@@ -55,6 +59,10 @@ Versus mode needs the published site; it can't connect from inside the claude.ai
 ### Rounds and health
 
 Each player starts a match on **100**. Every round the less accurate player loses health: the accuracy gap in points (at least 5) times the round multiplier (1×, 1.5×, 2×, 2.5× …). Within 1 point is a tie and the later submitter takes the minimum. Rounds continue automatically until someone reaches 0. The host's screen does the scoring and writes it to the room, so both players always see the same numbers.
+
+### Who is online
+
+Each player on the Versus screens writes a small presence record (`online/<player id>`), removed automatically when they leave. The menu and the search screen show how many players are online, looking for a match, and in a match.
 
 ### Ranking
 
