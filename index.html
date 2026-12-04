@@ -263,7 +263,7 @@ body.vshide #target{visibility:hidden}
         <button id="hint" title="Show outline (H)">Hint</button>
       </div>
       <div class="btns" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button id="grid" class="on">Grid</button><button id="snd" class="on">Sound</button><button id="reset">Reset</button></div>
-      <p class="help">Drag to move. Twist with two fingers on a phone, or scroll on a computer, to rotate (scrolling turns the selected piece anywhere on the board). Buried piece? Pick it from the tray under the board, or lock the ones on top. Right-click a shape to lock it, right-click again to unlock. Keys: arrows move, Q/E rotate, L lock.</p>
+      <p class="help">Drag to move. To rotate, drag the red knob that appears beside the selected piece, twist with two fingers on a phone, or swipe two fingers on a trackpad (scroll wheel works too). Buried piece? Pick it from the tray under the board, or lock the ones on top. Right-click a shape to lock it, right-click again to unlock. Keys: arrows move, Q/E rotate, L lock.</p>
     </div>
   </div>
 </div>
@@ -975,7 +975,18 @@ function render(){
     for(const p of LEVELS[L].target){bctx.save();bctx.translate(p.x-shift.x,p.y-shift.y);bctx.rotate(p.r*Math.PI/180);bctx.stroke(path(p));bctx.restore()}bctx.restore()}
   if(sel>=0){const p=dp[sel];bctx.save();bctx.translate(p.x,p.y);bctx.rotate(p.r*Math.PI/180);
     if(pulse&&pulse.i===sel){const u=(performance.now()-pulse.t0)/300;bctx.lineWidth=4+14*(1-u);bctx.strokeStyle=`rgba(229,50,45,${.35*(1-u)})`;bctx.stroke(path(p))}
-    bctx.lineWidth=4;bctx.strokeStyle='#e5322d';bctx.stroke(path(p));bctx.restore()}
+    bctx.lineWidth=4;bctx.strokeStyle='#e5322d';bctx.stroke(path(p));bctx.restore()
+    if(showH()){const lp=pieces[sel],off=rot?rot.off:hOff(lp),h=hPos(p,off),big=hovH||!!rot,R=big?14:12;
+      bctx.save();bctx.strokeStyle='#e5322d';bctx.lineWidth=2;bctx.setLineDash([5,4]);
+      bctx.beginPath();bctx.moveTo(p.x,p.y);bctx.lineTo(h.x,h.y);bctx.stroke();bctx.setLineDash([]);
+      bctx.fillStyle='#e5322d';bctx.beginPath();bctx.arc(p.x,p.y,4,0,Math.PI*2);bctx.fill();
+      bctx.beginPath();bctx.arc(h.x,h.y,R,0,Math.PI*2);bctx.fill();bctx.lineWidth=2;bctx.strokeStyle='#fff';bctx.stroke();
+      // a little circular arrow inside the knob
+      bctx.beginPath();bctx.arc(h.x,h.y,R*.5,-Math.PI*.15,Math.PI*1.25);bctx.stroke();
+      const ex=h.x+R*.5*Math.cos(-Math.PI*.15),ey=h.y+R*.5*Math.sin(-Math.PI*.15);
+      bctx.fillStyle='#fff';bctx.beginPath();bctx.moveTo(ex+3.5,ey-1);bctx.lineTo(ex-2,ey-3.5);bctx.lineTo(ex-.5,ey+3);bctx.closePath();bctx.fill();
+      bctx.restore()}
+  }
   if(flash){bctx.globalCompositeOperation='difference';bctx.fillStyle=`rgba(255,255,255,${flash*.9})`;bctx.fillRect(0,0,N,N);bctx.globalCompositeOperation='source-over'}
   for(const q of fx){bctx.save();bctx.translate(q.x,q.y);bctx.rotate(q.a*Math.PI/180);bctx.globalAlpha=Math.min(1,q.life/25);
     bctx.fillStyle=q.c;bctx.fill(path(q));if(q.c==='#ffffff'){bctx.lineWidth=1.5;bctx.strokeStyle='#141414';bctx.stroke(path(q))}bctx.restore()}
@@ -1066,8 +1077,9 @@ function sizeTarget(){const w=Math.round((tcv.clientWidth||120)*(window.devicePi
 const ro=new ResizeObserver(()=>{sizeBoard();sizeTarget()});ro.observe(board);ro.observe(tcv);
 function snap(v){return Math.max(0,Math.min(N,Math.round(v/SNAP)*SNAP))}
 function pt(e){const b=board.getBoundingClientRect();return{x:(e.clientX-b.left)*N/b.width,y:(e.clientY-b.top)*N/b.height}}
-function inside(i,x,y){const p=pieces[i],a=-p.r*Math.PI/180,dx=x-p.x,dy=y-p.y;
-  return hitCtx.isPointInPath(path(p),dx*Math.cos(a)-dy*Math.sin(a),dx*Math.sin(a)+dy*Math.cos(a))}
+function inside(i,x,y){const p=pieces[i],a=-p.r*Math.PI/180,dx=x-p.x,dy=y-p.y,r3=v=>Math.round(v*1000)/1000;
+  // rounded: Chrome misreads points a hair's width off a circle's center line
+  return hitCtx.isPointInPath(path(p),r3(dx*Math.cos(a)-dy*Math.sin(a)),r3(dx*Math.sin(a)+dy*Math.cos(a)))}
 function hit(x,y){
   // the selected piece wins if you touch it, so a piece picked from the tray can be dragged even when buried
   if(sel>=0&&!locks.has(sel)&&inside(sel,x,y))return sel;
@@ -1079,7 +1091,22 @@ function save(){hist.push(clone(pieces));if(hist.length>100)hist.shift()}
 const stepOf=p=>p.t==='star'?36:ROT;
 const norm=(r,st=ROT)=>((Math.round(r/st)*st)%360+360)%360;
 function rotate(dir){if(sel<0||won)return;save();const p=pieces[sel];p.r=norm(p.r+dir*stepOf(p),stepOf(p));moves++;fb('rot');update(true)}
-let drag=null,twist=null;const ptrs=new Map();
+let drag=null,twist=null,rot=null,hovH=false;const ptrs=new Map();
+// rotation handle: a knob on a stalk off the selected piece; drag it around the piece to turn it (works with any mouse or trackpad)
+const reach=p=>(p.t==='rect'||p.t==='trap'||p.t==='rtri'||p.t==='ell'||p.t==='arch')?Math.hypot(p.w,p.h)/2:Math.max(p.w,p.h)/2;
+const hDist=p=>Math.min(reach(p)+28,170);
+function hOff(p){ // which side of the piece the knob sits on: the first one that stays on the board
+  const d=hDist(p);
+  for(const off of [0,180,90,270]){const a=(p.r+off)*Math.PI/180,x=p.x+d*Math.sin(a),y=p.y-d*Math.cos(a);if(x>=14&&x<=386&&y>=14&&y<=386)return off}
+  return 0;
+}
+function hPos(p,off){const d=hDist(p),a=(p.r+off)*Math.PI/180;return {x:p.x+d*Math.sin(a),y:p.y-d*Math.cos(a)}}
+const showH=()=>sel>=0&&!won&&!paused&&!vsHide&&!locks.has(sel)&&!twist;
+function onHandle(q,touch){
+  if(!showH())return false;const p=pieces[sel],h=hPos(p,rot?rot.off:hOff(p));
+  return Math.hypot(q.x-h.x,q.y-h.y)<=(touch?28:18);
+}
+const angTo=(p,q)=>Math.atan2(q.x-p.x,-(q.y-p.y))*180/Math.PI;
 
 const ang=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI;
 function startTwist(){
@@ -1092,6 +1119,8 @@ board.addEventListener('pointerdown',e=>{
   lastPtr=e.pointerType;if(won||(e.pointerType==='mouse'&&e.button!==0))return;const q=pt(e);ptrs.set(e.pointerId,q);board.setPointerCapture(e.pointerId);
   if(ptrs.size===2){if(sel>=0&&!locks.has(sel)){startTwist();update()}return}
   if(ptrs.size>2||twist)return;
+  if(onHandle(q,e.pointerType==='touch')){const p=pieces[sel];
+    rot={i:sel,off:hOff(p),a0:angTo(p,q),r0:p.r,snap:clone(pieces)};drag=null;board.classList.add('drag');fb('grab');update();return}
   const i=hit(q.x,q.y);
   if(i<0){sel=-1;drag=null;update();return}
   const wasSel=i===sel;sel=i;const p=pieces[i];
@@ -1099,7 +1128,12 @@ board.addEventListener('pointerdown',e=>{
   board.classList.add('drag');update();
 });
 board.addEventListener('pointermove',e=>{
-  if(!ptrs.has(e.pointerId))return;const q=pt(e);ptrs.set(e.pointerId,q);
+  if(!ptrs.has(e.pointerId)){ // hovering: light up the knob when the pointer is over it
+    if(e.pointerType!=='touch'){const h=onHandle(pt(e),false);if(h!==hovH){hovH=h;board.style.cursor=h?'grab':'';kick()}}
+    return}
+  const q=pt(e);ptrs.set(e.pointerId,q);
+  if(rot){const p=pieces[rot.i];let d=angTo(p,q)-rot.a0;
+    const nr=norm(rot.r0+d,stepOf(p));if(nr!==p.r){p.r=nr;fb('rot');update()}return}
   if(twist&&ptrs.size===2){
     // two fingers: turn by the change in angle between them, move with their midpoint
     const [a,b]=[...ptrs.values()],p=pieces[sel];
@@ -1113,6 +1147,8 @@ board.addEventListener('pointermove',e=>{
 });
 const end=e=>{
   ptrs.delete(e.pointerId);
+  if(rot){const p=pieces[rot.i],t=rot;rot=null;board.classList.remove('drag');
+    if(p&&p.r!==t.r0){hist.push(t.snap);moves++;fb('drop')}update(true);return}
   if(twist){
     if(ptrs.size<2){const p=pieces[sel],t=twist;twist=null;drag=null;board.classList.remove('drag');
       if(p&&(p.r!==t.r0||p.x!==t.x0||p.y!==t.y0)){hist.push(t.snap);moves++}
@@ -1123,6 +1159,7 @@ const end=e=>{
   if(drag.moved&&(p.x!==drag.sx||p.y!==drag.sy)){hist.push(drag.snap);moves++;drag=null;fb('drop');update(true)}
   else{drag=null;update()}
 };
+board.addEventListener('pointerleave',()=>{if(hovH){hovH=false;board.style.cursor='';kick()}});
 board.addEventListener('pointerup',end);board.addEventListener('pointercancel',end);
 // right click: lock the top unlocked shape under the cursor; if every shape there is locked, unlock the top one
 board.addEventListener('contextmenu',e=>{
@@ -1132,9 +1169,10 @@ board.addEventListener('contextmenu',e=>{
   if(i>=0)toggleLock(i);
 });
 // mouse wheel / trackpad: rotate the piece under the cursor
-let wAcc=0,wT=0,wSnap=null,wPiece=-1;
+let wAcc=0,wT=0,wSnap=null,wPiece=-1,wStep=0,wLast=0,wPeak=0;
 board.addEventListener('wheel',e=>{
-  if(won||drag||twist||paused)return;
+  if(e.ctrlKey){e.preventDefault();return} // trackpad pinch: don't zoom the page while playing
+  if(won||drag||twist||rot||paused)return;
   const now=performance.now();let i;
   // keep turning the same piece for the whole scroll gesture, even after it rotates out from under the cursor;
   // otherwise use the piece under the cursor, or the selected piece anywhere on the board
@@ -1142,13 +1180,28 @@ board.addEventListener('wheel',e=>{
   else{const q=pt(e);i=hit(q.x,q.y);if(i<0&&sel>=0&&!locks.has(sel))i=sel}
   if(i<0)return;
   e.preventDefault();wPiece=i;if(now-wT>400||i!==sel){wSnap=clone(pieces);wAcc=0}wT=now;sel=i;
-  const dy=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?400:1);
+  // a two-finger swipe in either direction turns the piece (up/left = counterclockwise, down/right = clockwise)
+  const dy=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY,mag=Math.abs(dy);
+  if(now-wLast>180){wPeak=0;wAcc=0;wStep=0}   // a pause starts a new swipe
+  wLast=now;wPeak=Math.max(wPeak,mag);
   let steps=0;
-  if(Math.abs(dy)>=50){steps=Math.sign(dy);wAcc=0}            // mouse notch: one step each
-  else{wAcc+=dy;while(Math.abs(wAcc)>=40){const s=Math.sign(wAcc);steps+=s;wAcc-=s*40}} // trackpad: smooth
+  if(e.deltaMode!==0){steps=Math.sign(dy)}     // wheel reporting in lines or pages: one click = one step
+  else if(mag<wPeak*.45){wAcc=0}               // the swipe is fading: that's the glide after your fingers lift, ignore it
+  else if(now-wStep>=(mag>=50?90:120)){         // at most one step per short beat, so a fast swipe can't spin the piece
+    wAcc+=dy;
+    if(Math.abs(wAcc)>=(mag>=50?1:60)){steps=Math.sign(wAcc);wAcc=0;wStep=now}
+  }
   if(steps){const p=pieces[sel];p.r=norm(p.r+steps*stepOf(p),stepOf(p));fb('rot');if(wSnap){hist.push(wSnap);wSnap=null;moves++}update(true)}
   else update();
 },{passive:false});
+// Safari reports the trackpad's two-finger rotate gesture; use it to turn the piece under the pointer (or the selected one)
+let gst=null;
+board.addEventListener('gesturestart',e=>{e.preventDefault();if(won||paused||drag||rot)return;
+  const q=pt(e);let i=hit(q.x,q.y);if(i<0&&sel>=0&&!locks.has(sel))i=sel;if(i<0)return;
+  sel=i;gst={i,r0:pieces[i].r,snap:clone(pieces)};update()});
+board.addEventListener('gesturechange',e=>{e.preventDefault();if(!gst)return;const p=pieces[gst.i],nr=norm(gst.r0+e.rotation,stepOf(p));
+  if(nr!==p.r){p.r=nr;fb('rot');update()}});
+board.addEventListener('gestureend',e=>{e.preventDefault();if(!gst)return;const p=pieces[gst.i],t=gst;gst=null;if(p.r!==t.r0){hist.push(t.snap);moves++}update(true)});
 $('snd').onclick=()=>{sound=!sound;try{localStorage.setItem('flipSound',sound?'1':'0')}catch(e){}if(sound)blip(660,.08,.06);update()};
 $('pause').onclick=()=>setPaused(!paused);$('resume').onclick=()=>setPaused(false);
 $('rl').onclick=()=>rotate(-1);$('rr').onclick=()=>rotate(1);
