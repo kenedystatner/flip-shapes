@@ -1444,7 +1444,7 @@ function showSearching(){
 // ranked games show a generated name made from the player's id, never a typed one
 const ADJ=['Blue','Red','Swift','Quiet','Bold','Bright','Lucky','Clever','Brave','Calm','Sunny','Silver','Golden','Mighty','Tiny','Wild'];
 const ANI=['Fox','Owl','Bear','Otter','Hawk','Wolf','Panda','Tiger','Falcon','Koala','Lynx','Moose','Heron','Badger','Seal','Raven'];
-function autoName(uid){let h=0;for(const c of String(uid))h=(h*31+c.charCodeAt(0))>>>0;return ADJ[h%16]+' '+ANI[(h>>4)%16]+' '+(10+(h>>8)%90)}
+function autoName(uid){let h=0;for(const c of String(uid))h=(h*31+c.charCodeAt(0))>>>0;return ADJ[h%16]+' '+ANI[(h>>>4)%16]+' '+(10+(h>>>8)%90)} // >>> keeps every part positive
 async function quickMatch(){
   takeName();vsErr('Connecting…');
   const db=await connect();if(!db)return;
