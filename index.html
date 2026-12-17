@@ -56,6 +56,7 @@ button:disabled{opacity:.35;cursor:default}
 .levels button{width:44px;padding:0}
 .levels button.done{background:var(--ink);color:var(--bg)}
 .levels button.cur{outline:3px solid var(--red);outline-offset:2px}
+.app header .sub{display:none}.app header{margin-bottom:10px}
 .packsec{margin-top:28px}
 .packsec h2{font-weight:900;font-size:24px;margin:0 0 4px;color:var(--ink)}
 .packsec>.help{margin:0 0 6px}
@@ -273,7 +274,7 @@ body.vshide #target{visibility:hidden}
   <p class="prog" id="prog"></p>
   <div class="packs" id="levels"></div>
 </section>
-<footer style="margin-top:28px;font-size:14px;color:var(--mute)">Made by Kenedy Statner · <a href="https://kenedystatner.com" style="color:inherit">kenedystatner.com</a></footer>
+<footer style="margin-top:28px;font-size:14px;color:var(--mute)">Made by Kenedy Statner · <a href="https://kenedystatner.com" style="color:inherit">kenedystatner.com</a> · <a href="https://kenedystatner.github.io/flip-shapes/privacy.html" style="color:inherit">Privacy</a> · <a href="https://kenedystatner.github.io/flip-shapes/support.html" style="color:inherit">Support</a></footer>
 </div>
 <div class="modal" id="vsm" hidden role="dialog" aria-modal="true" aria-label="Versus"><div class="mbox" id="vsmb"></div></div>
 <div class="modal" id="vsres" hidden role="dialog" aria-modal="true" aria-label="Match results"></div>
@@ -930,7 +931,19 @@ function blip(f,dur=.04,vol=.05,type='triangle',delay=0){
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
     o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.03)}catch(e){}
 }
-function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+if(NATIVE)document.documentElement.classList.add('app');
+const HAP=NATIVE&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Haptics;
+function buzz(p){try{
+  if(HAP){if(Array.isArray(p))HAP.notification({type:'SUCCESS'});else HAP.impact({style:p<=6?'LIGHT':p<=15?'MEDIUM':'HEAVY'});return}
+  navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+// share text through the iPhone share sheet, the browser's share sheet, or the clipboard
+async function shareText(text){
+  try{const S=NATIVE&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Share;
+    if(S){await S.share({title:'Flip Shapes',text});return 'shared'}
+    if(navigator.share){await navigator.share({title:'Flip Shapes',text});return 'shared'}
+    await navigator.clipboard.writeText(text);return 'copied'}catch(e){return 'failed'}
+}
 function fb(k){
   const now=performance.now();
   if(k==='move'){if(now-lastTk<35)return;lastTk=now;blip(420+lastM*520,.025,.035);buzz(4)}   // pitch climbs as the match gets closer
@@ -1311,11 +1324,11 @@ function openVersus(){
   if(vs){showLobby(lastRoom);return}
   if(mm){showSearching();return}
   showModal(`<h3>Versus</h3>
-    <label class="fl">Your name<input id="vsname" maxlength="16" autocomplete="nickname" value="${esc(myName())}" placeholder="Player"></label>
+    <label class="fl">Your name for private matches<input id="vsname" maxlength="16" autocomplete="nickname" value="${esc(myName())}" placeholder="Player"></label>
     <p class="rankline" id="vsrank"></p>
     <p class="hintl" id="vsonline">${esc(onlineText())}</p>
     <button class="big" id="vsfind">Find a match</button>
-    <p class="hintl">Ranked: plays the next person who is also looking. Winning raises your rating.</p>
+    <p class="hintl">Ranked: plays the next person who is also looking. Winning raises your rating. In ranked games you appear as <b id="vsauto">your ranked name</b>.</p>
     <div class="or">or play a friend</div>
     <button id="vscreate">Create a private match</button>
     <div class="row2"><input id="vscode" maxlength="4" autocapitalize="characters" placeholder="ABCD" aria-label="Match code"><button id="vsjoin">Join</button></div>
@@ -1325,7 +1338,7 @@ function openVersus(){
   vsEl('vsclose').onclick=hideModal;
   vsEl('vsfind').onclick=quickMatch;
   vsEl('vsboard').onclick=showBoard;
-  getDB().then(db=>{presence(vs?'play':mm?'search':'menu');return db.get('ranks/'+db.uid)}).then(r=>{const e=vsEl('vsrank');if(e)e.innerHTML='Your rank: <b>'+esc(rankTxt(r&&r.rating||R0))+'</b>'+(r?' · '+(r.w||0)+'–'+(r.l||0):' · unranked yet')}).catch(()=>{});
+  getDB().then(db=>{presence(vs?'play':mm?'search':'menu');const a=vsEl('vsauto');if(a)a.textContent=autoName(db.uid);return db.get('ranks/'+db.uid)}).then(r=>{const e=vsEl('vsrank');if(e)e.innerHTML='Your rank: <b>'+esc(rankTxt(r&&r.rating||R0))+'</b>'+(r?' · '+(r.w||0)+'–'+(r.l||0):' · unranked yet')}).catch(()=>{});
   vsEl('vscreate').onclick=()=>enter(null);
   vsEl('vsjoin').onclick=()=>enter(vsEl('vscode').value);
   vsEl('vscode').onkeydown=e=>{if(e.key==='Enter')enter(vsEl('vscode').value)};
@@ -1428,9 +1441,14 @@ function showSearching(){
     <button class="ghost" id="vscancel">Cancel</button>`);
   vsEl('vscancel').onclick=cancelSearch;
 }
+// ranked games show a generated name made from the player's id, never a typed one
+const ADJ=['Blue','Red','Swift','Quiet','Bold','Bright','Lucky','Clever','Brave','Calm','Sunny','Silver','Golden','Mighty','Tiny','Wild'];
+const ANI=['Fox','Owl','Bear','Otter','Hawk','Wolf','Panda','Tiger','Falcon','Koala','Lynx','Moose','Heron','Badger','Seal','Raven'];
+function autoName(uid){let h=0;for(const c of String(uid))h=(h*31+c.charCodeAt(0))>>>0;return ADJ[h%16]+' '+ANI[(h>>4)%16]+' '+(10+(h>>8)%90)}
 async function quickMatch(){
-  const name=takeName();vsErr('Connecting…');
+  takeName();vsErr('Connecting…');
   const db=await connect();if(!db)return;
+  const name=autoName(db.uid);
   mm={name,t0:db.now(),offMatch:null,offSeat:null,beat:0,clock:0,lastSeen:db.now(),busy:false};
   // keep the seat cached locally: a Firebase transaction runs first against the local copy,
   // and without one the heartbeat would see an empty seat and give up before asking the server
@@ -1504,6 +1522,7 @@ function showLobby(r){
   const pool=(r&&r.pool)||'any';
   showModal(`<h3>Match code</h3>
     <div class="code" aria-label="Match code">${esc(vs.code)}</div>
+    ${vs.random?'':'<button id="vsshare">Share code</button>'}
     <p class="hintl">${vs.random?'Matched with a random player.':'Your friend opens this page, taps <b>Versus</b> and enters the code.'}</p>
     <div class="plist">
       <div><b>${esc(m?m.name:'You')}</b> <span>(you)</span><i class="${rd(m)?'ok':''}">${rd(m)?'Ready':'Not ready'}</i></div>
@@ -1516,6 +1535,8 @@ function showLobby(r){
     <button class="ghost" id="vsleave">Leave match</button>`);
   vsEl('vsready').onclick=()=>DB.set('rooms/'+vs.code+'/players/'+vs.uid+'/ready',next);
   vsEl('vsleave').onclick=leave;
+  const sh=vsEl('vsshare');if(sh)sh.onclick=async()=>{const r=await shareText('Play me in Flip Shapes! Tap Versus, then join with code '+vs.code+'. https://kenedystatner.github.io/flip-shapes/');
+    if(r==='copied'){sh.textContent='Copied!';setTimeout(()=>{if(sh.isConnected)sh.textContent='Share code'},1500)}};
   if(host)vsEl('vspool').onchange=e=>DB.set('rooms/'+vs.code+'/pool',e.target.value);
 }
 
